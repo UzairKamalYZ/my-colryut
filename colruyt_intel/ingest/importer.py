@@ -77,7 +77,7 @@ def import_file(
                     receipt.bulk_discount_total_cents, receipt.xtra_discount_total_cents, receipt.paid_cents,
                     json.dumps(receipt.payments), receipt.pages,
                     "ok" if status == "imported" else "mismatch", receipt.mismatch_cents,
-                    json.dumps(receipt.unparsed, ensure_ascii=False), PARSER_VERSION, str(stored),
+                    json.dumps(receipt.unparsed, ensure_ascii=False), PARSER_VERSION, stored.name,
                     datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 ),
             )

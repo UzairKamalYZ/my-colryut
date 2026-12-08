@@ -141,7 +141,10 @@ def parse_receipt(pages: list[str]) -> ParsedReceipt:
 
             if state == "footer":
                 if footer_values is None:
-                    footer_values = [cents(v) for v in FOOTER_VALUES.findall(text)]
+                    values = FOOTER_VALUES.findall(text)
+                    if len(values) == 4:
+                        footer_values = [cents(v) for v in values]
+                    # anything else here is a page break (page header / table header) before the values
                     continue
                 if store_code is None and (m := STORE_CODE.match(text)):
                     store_code = m.group(1)

@@ -22,12 +22,15 @@ def _cmd_import(args: argparse.Namespace, settings: Settings) -> int:
         print(f"Not a folder: {folder}", file=sys.stderr)
         return 2
     pdfs = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
-    conn = connect(Path(args.db) if args.db else settings.db_file)
+    db_file = Path(args.db).expanduser() if args.db else settings.db_file
+    # PDFs always live next to the DB they belong to, so a trial --db never touches the real data folder
+    receipts_dir = db_file.parent / "receipts" if args.db else settings.receipts_dir
+    conn = connect(db_file)
     try:
         init_db(conn)
         results: list[ImportResult] = []
         for pdf in pdfs:
-            result = import_file(conn, pdf, settings.receipts_dir, extractor=extract_pages)
+            result = import_file(conn, pdf, receipts_dir, extractor=extract_pages)
             log.info("%s: %s%s", pdf.name, result.status, f" ({result.reason})" if result.reason else "")
             results.append(result)
         print(format_summary(conn, results))

@@ -62,3 +62,9 @@ def test_unreadable_pdf_fails_without_writing(conn, fake_pdf, tmp_path):
 def test_not_a_receipt_fails(conn, fake_pdf, tmp_path):
     result = import_file(conn, fake_pdf("x.pdf"), tmp_path / "r", extractor=lambda p: ["hello"])
     assert (result.status, result.receipt_id) == ("failed", None)
+
+
+def test_pdf_path_is_stored_relative_to_receipts_dir(conn, fake_pdf, tmp_path):
+    import_file(conn, fake_pdf("a.pdf"), tmp_path / "r", extractor=extractor_for("receipt_big_2pages.txt"))
+    row = conn.execute("select file_sha256, pdf_path from receipts").fetchone()
+    assert row["pdf_path"] == f"{row['file_sha256']}.pdf"

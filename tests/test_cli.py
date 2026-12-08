@@ -65,3 +65,11 @@ def test_cli_missing_dir_exits_2(run, tmp_path):
 def test_eur_format_is_belgian():
     assert cli.eur(193709) == "€ 1.937,09"
     assert cli.eur(-516) == "-€ 5,16"
+
+
+def test_db_override_keeps_pdfs_next_to_that_db(run, folder, tmp_path):
+    db = tmp_path / "trial" / "x.db"
+    code, _ = run("import", str(folder), "--db", str(db))
+    assert code == 0
+    assert len(list((db.parent / "receipts").glob("*.pdf"))) == 2
+    assert not (tmp_path / "data" / "receipts").exists()

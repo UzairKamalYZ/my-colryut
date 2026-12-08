@@ -99,3 +99,14 @@ def test_unknown_line_goes_to_unparsed(mismatch):
 def test_not_a_receipt_raises():
     with pytest.raises(NotAReceipt):
         parse_receipt(["hello world"])
+
+
+def test_page_break_between_footer_labels_and_values():
+    page1, = _pages("receipt_topup_vouchers.txt")
+    head, tail = page1.split("€ 5,64  € 8,78", 1)
+    page2 = ("L'institut Quality Control vérifie l'exactitude\n41\n154.1\nT\n"
+             "V Nø.art  Dénomination  Vidanges Quant. Prix unitaire Montant\nA  INC EUR INC EUR\n"
+             "€ 5,64  € 8,78" + tail)
+    r = parse_receipt([head.rstrip("\n"), page2])
+    assert (r.food_inc_cents, r.total_merchandise_cents, r.paid_cents, r.mismatch_cents) == (564, 878, 878, 0)
+    assert r.payments == (("EV MONIZZE", 564), ("BANCONTACT", 314))
