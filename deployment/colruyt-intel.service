@@ -1,0 +1,23 @@
+# systemd user unit — keeps deployment/deploy.sh running (and so the app) across
+# crashes and reboots. Assumes the repository is at ~/apps/colruyt-intel; edit the two
+# paths below if it lives elsewhere. Install steps: deployment/README.md.
+
+[Unit]
+Description=colruyt-intel (FastAPI + nightly price crawl on 127.0.0.1:8097, follows main)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/apps/colruyt-intel
+ExecStart=%h/apps/colruyt-intel/deployment/deploy.sh
+# uv (~/.local/bin) and bun (~/.bun/bin), where their installers put them
+Environment=PATH=%h/.local/bin:%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
+# App settings (COLRUYT_*) live in ~/apps/colruyt-intel/.env; DEPLOY_* settings go here:
+#Environment=DEPLOY_POLL_SECONDS=60
+Restart=always
+RestartSec=10
+# deploy.sh gives the app DEPLOY_STOP_TIMEOUT (20 s) to stop before killing it
+TimeoutStopSec=40
+
+[Install]
+WantedBy=default.target
