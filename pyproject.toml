@@ -1,0 +1,18 @@
+[project]
+name = "colruyt-intel"
+version = "0.1.0"
+description = "Colruyt shopping intelligence: receipts, nightly prices, basket prediction"
+requires-python = ">=3.13"
+dependencies = [
+    "pdfplumber>=0.11",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

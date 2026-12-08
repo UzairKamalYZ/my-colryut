@@ -1,0 +1,12 @@
+.env
+*.pdf
+*.PDF
+data/
+logs/
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+.superpowers/
+web/node_modules/
+web/dist/
