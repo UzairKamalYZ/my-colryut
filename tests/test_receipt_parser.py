@@ -1,16 +1,8 @@
 from datetime import datetime
-from pathlib import Path
-
 import pytest
 
 from colruyt_intel.ingest.receipt_parser import NotAReceipt, parse_receipt
-
-FIXTURES = Path(__file__).parent / "fixtures"
-
-
-def _pages(name):
-    text = (FIXTURES / name).read_text()
-    return [p.split("\n", 1)[1] for p in text.split("=== page ")[1:]]
+from tests.conftest import fixture_pages as _pages
 
 
 def line(receipt, article_no):
