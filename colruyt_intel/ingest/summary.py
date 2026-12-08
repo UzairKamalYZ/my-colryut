@@ -21,6 +21,13 @@ def _d(iso: str) -> datetime:
     return datetime.fromisoformat(iso)
 
 
+def median_gap_days(moments: list[datetime]) -> float | None:
+    """Median gap between trips in calendar days (Fri 09:56 → next Fri 09:17 = 7)."""
+    days = sorted({m.date() for m in moments})
+    gaps = [(b - a).days for a, b in zip(days, days[1:])]
+    return median(gaps) if gaps else None
+
+
 def format_summary(conn: sqlite3.Connection, results: list[ImportResult]) -> str:
     out: list[str] = []
     counts = Counter(r.status for r in results)
@@ -77,8 +84,8 @@ def format_summary(conn: sqlite3.Connection, results: list[ImportResult]) -> str
     ranked = sorted(articles.items(), key=lambda kv: (-len(kv[1]["trips"]), kv[1]["label"]))[:20]
     for art, a in ranked:
         dates = sorted(a["trips"].values())
-        gaps = [(b - c).days for c, b in zip(dates, dates[1:])]
-        gap = f"{median(gaps):.0f} d" if gaps else "-"
+        median_gap = median_gap_days(dates)
+        gap = f"{median_gap:.0f} d" if median_gap is not None else "-"
         qty = f"{a['qty']:.2f}kg" if a["weighed"] else f"{a['qty']:.0f}"
         price = eur(round(a["last_price"] / 10)) + ("/kg" if a["weighed"] else "")
         out.append(f"  {art:>6}  {a['label'][:42]:42} {len(dates):>5} {qty:>7} {gap:>10} {price:>11}")
