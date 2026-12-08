@@ -1,0 +1,79 @@
+{
+  "productsFound": 3,
+  "productsReturned": 3,
+  "productsAvailable": 2,
+  "products": [
+    {
+      "technicalArticleNumber": "26168",
+      "commercialArticleNumber": "26168",
+      "name": "yoghurt vol Brik",
+      "brand": "EVERYDAY",
+      "content": "1L",
+      "price": {
+        "basicPrice": 1.49,
+        "recommendedQuantity": "1.0",
+        "measurementUnitPrice": 1.49,
+        "measurementUnit": "L",
+        "isPromoActive": "N"
+      },
+      "isPriceAvailable": true,
+      "isAvailable": true,
+      "inPromo": false,
+      "topCategoryName": "Zuivel",
+      "topCategoryId": "65",
+      "IsWeightArticle": false,
+      "IsFoodArticle": true,
+      "IsFrozenArticle": false,
+      "LongName": "EVERYDAY yoghurt vol Brik 1L",
+      "ShortName": "EVD VOL YOGH 1L"
+    },
+    {
+      "technicalArticleNumber": "500123",
+      "commercialArticleNumber": "12345",
+      "name": "frieten",
+      "brand": "BONI",
+      "content": "1kg",
+      "price": {
+        "basicPrice": 3.99,
+        "recommendedQuantity": "1.0",
+        "measurementUnitPrice": 3.99,
+        "measurementUnit": "KG",
+        "isPromoActive": "Y"
+      },
+      "isPriceAvailable": true,
+      "isAvailable": true,
+      "inPromo": true,
+      "topCategoryName": "Diepvries",
+      "topCategoryId": "1",
+      "IsWeightArticle": false,
+      "IsFoodArticle": true,
+      "IsFrozenArticle": true,
+      "LongName": "BONI frieten 1kg",
+      "ShortName": "BONI FRIETEN 1KG"
+    },
+    {
+      "technicalArticleNumber": "4100",
+      "commercialArticleNumber": "4100",
+      "name": "bananen",
+      "brand": "",
+      "content": "1kg",
+      "price": {
+        "basicPrice": 1.85,
+        "recommendedQuantity": "1.0",
+        "measurementUnitPrice": 1.85,
+        "measurementUnit": "KG",
+        "isPromoActive": "N"
+      },
+      "isPriceAvailable": true,
+      "isAvailable": false,
+      "inPromo": false,
+      "topCategoryName": "Groenten en fruit",
+      "topCategoryId": "2",
+      "IsWeightArticle": true,
+      "IsFoodArticle": true,
+      "IsFrozenArticle": false,
+      "LongName": "bananen per kg",
+      "ShortName": "BANANEN KG"
+    }
+  ]
+}
