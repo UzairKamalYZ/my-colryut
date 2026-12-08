@@ -23,6 +23,7 @@
   - batch: `GET https://apip.colruyt.be/gateway/emec.colruyt.protected.bffsvc/cg/nl/api/products?placeId={place}&dataGroup=ALL&technicalArtNos={csv}` (no `isAvailable` filter)
   - search: `GET https://apip.colruyt.be/gateway/emec.colruyt.protected.bffsvc/cg/nl/api/product-search-prs?searchTerm={q}&placeId={place}&size=5&sort=relevancy+desc&skip=0`
 - `products.mapping_status='confirmed'` rows are never overwritten by automatic mapping.
+- Article numbers: receipts/DB use `int` (`receipt_lines.article_no`, `products.article_no`); everything from the API (`CatalogHit.*_article_no`, `technical_article_no` columns) stays `str` as Colruyt returns it. Compare with `str(article_no)`.
 - The pattern model version is `"1"`. Every pattern row has `explanation` JSON a person can read.
 
 ## Review Focus
