@@ -205,3 +205,22 @@ def test_search_response_flags_are_read_too(conn):
     seed(conn, (26168, "EVERYDAY yaourt entier Brique 1L"))
     map_products(conn, FakeSource(search={"26168": [SEARCH_YOGHURT]}), now=NOW)
     assert product(conn, 26168)["is_perishable"] == 1
+
+
+def test_backoff_starts_when_the_block_happens_not_when_the_run_started(conn):
+    seed(conn, (111, "item one"))
+    src = FakeSource(search={}, block_on_search="111")
+    blocked_at = NOW + timedelta(minutes=11)
+    map_products(conn, src, now=NOW, clock=lambda: blocked_at)
+    assert blocked_until(conn, "colruyt-api") == blocked_at + timedelta(hours=1)
+
+
+def test_limit_caps_products_handled_per_run(conn):
+    seed(conn, (111, "item one"), (222, "item two"), (333, "item three"))
+    hits = {str(n): [product_like(SEARCH_YOGHURT, technicalArticleNumber=f"{n}0", commercialArticleNumber=str(n))]
+            for n in (111, 222, 333)}
+    src = FakeSource(search=hits)
+    report = map_products(conn, src, now=NOW, limit=2)
+    assert src.batch_calls == [["111", "222"]]
+    assert src.search_calls == ["111", "222"]
+    assert (report.mapped_search, report.remaining) == (2, 1)

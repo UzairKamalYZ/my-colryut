@@ -13,7 +13,7 @@ import sqlite3
 import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Protocol, Sequence
+from typing import Any, Callable, Protocol, Sequence
 
 from colruyt_intel.pricing.backoff import blocked_until, clear, record_block
 from colruyt_intel.pricing.colruyt_api import BATCH_SIZE
@@ -80,7 +80,16 @@ def sync_products_from_receipts(conn: sqlite3.Connection) -> int:
     return new
 
 
-def map_products(conn: sqlite3.Connection, source: CatalogSource, *, now: datetime) -> MappingReport:
+def map_products(
+    conn: sqlite3.Connection,
+    source: CatalogSource,
+    *,
+    now: datetime,
+    clock: Callable[[], datetime] | None = None,
+    limit: int | None = None,
+) -> MappingReport:
+    """Map unmapped receipt articles. `limit` caps how many are tried this run (the rest wait for the
+    next run); `clock` gives the time of a block, so the backoff starts when Colruyt refused us."""
     until = blocked_until(conn, source.name)
     if until is not None and until > now:
         log.warning("%s is backing off until %s; mapping skipped", source.name, until)
@@ -88,7 +97,8 @@ def map_products(conn: sqlite3.Connection, source: CatalogSource, *, now: dateti
 
     exact = search = review = unmatched = 0
     blocked = False
-    pending = _unmapped(conn)
+    pending = _unmapped(conn)[:limit] if limit is not None else _unmapped(conn)
+    wanted = {article_no for article_no, _ in pending}
     try:
         for start in range(0, len(pending), BATCH_SIZE):
             chunk = pending[start:start + BATCH_SIZE]
@@ -97,7 +107,7 @@ def map_products(conn: sqlite3.Connection, source: CatalogSource, *, now: dateti
                 _store(conn, article_no, product, EXACT_CONFIDENCE)
                 exact += 1
 
-        for article_no, label in _unmapped(conn):
+        for article_no, label in [(a, l) for a, l in _unmapped(conn) if a in wanted]:
             hits = source.search_products(str(article_no))
             if not hits:
                 _set_unmatched(conn, article_no)
@@ -110,7 +120,7 @@ def map_products(conn: sqlite3.Connection, source: CatalogSource, *, now: dateti
             else:
                 review += 1
     except SourceBlocked as exc:
-        record_block(conn, source.name, exc.status, exc.retry_after, now)
+        record_block(conn, source.name, exc.status, exc.retry_after, clock() if clock else now)
         blocked = True
     else:
         clear(conn, source.name)

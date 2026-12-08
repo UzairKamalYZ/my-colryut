@@ -81,7 +81,7 @@ def _cmd_map(settings: Settings) -> int:
         sync_products_from_receipts(conn)
         source = make_source(settings)
         try:
-            report = map_products(conn, source, now=_now())
+            report = map_products(conn, source, now=_now(), clock=_now)
         except ColruytApiError as exc:
             log.error("Mapping stopped: %s", exc)
             print(f"Mapping stopped by an API error: {exc}. Progress so far is kept; run `map` again later.")
