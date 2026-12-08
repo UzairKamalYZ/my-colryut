@@ -1,5 +1,8 @@
 """SQLite schema. Tables are created if missing; columns are only ever added (see _migrate).
 
+Times: receipts.purchased_at is naive local time (Europe/Brussels, as printed on the receipt);
+every other timestamp is UTC ISO with seconds and offset; *_day / *_on columns are ISO dates.
+
 crawl_runs / crawl_run_sites follow the uk-agents contract that my-stats reads:
 add columns, never rename or drop.
 """
@@ -169,7 +172,17 @@ create table if not exists source_backoff (
 """
 
 # Columns added after the first release: (table, column, definition).
-MIGRATIONS: list[tuple[str, str, str]] = []
+MIGRATIONS: list[tuple[str, str, str]] = [
+    ("price_snapshots", "crawl_day", "text"),
+    ("products", "image_url", "text"),
+    ("products", "variants_checked_at", "text"),
+]
+
+# Indexes that depend on migrated columns.
+POST_MIGRATION = """
+create unique index if not exists price_snapshots_day
+    on price_snapshots(technical_article_no, place_id, crawl_day);
+"""
 
 
 def connect(db_file: Path) -> sqlite3.Connection:
@@ -184,6 +197,7 @@ def connect(db_file: Path) -> sqlite3.Connection:
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
     _migrate(conn)
+    conn.executescript(POST_MIGRATION)
     conn.commit()
 
 
