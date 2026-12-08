@@ -1,0 +1,13 @@
+{
+  "countryCode": "BE",
+  "changeHomestore": {
+    "storeLocator": {
+      "api": {
+        "key": "PLACES_OVERVIEW",
+        "headers": [
+          "X-CG-APIKey: test-key-123"
+        ]
+      }
+    }
+  }
+}

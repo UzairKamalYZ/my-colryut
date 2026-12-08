@@ -1,0 +1,31 @@
+{
+  "productsFound": 1,
+  "productsReturned": 1,
+  "productsAvailable": 1,
+  "products": [
+    {
+      "technicalArticleNumber": "26168",
+      "commercialArticleNumber": "26168",
+      "name": "yoghurt vol Brik",
+      "brand": "EVERYDAY",
+      "content": "1L",
+      "price": {
+        "basicPrice": 1.49,
+        "recommendedQuantity": "1.0",
+        "measurementUnitPrice": 1.49,
+        "measurementUnit": "L",
+        "isPromoActive": "N"
+      },
+      "isPriceAvailable": true,
+      "isAvailable": true,
+      "inPromo": false,
+      "topCategoryName": "Zuivel",
+      "topCategoryId": "65",
+      "IsWeightArticle": false,
+      "isFoodArticle": true,
+      "isFrozenArticle": false,
+      "LongName": "EVERYDAY yoghurt vol Brik 1L",
+      "ShortName": "EVD VOL YOGH 1L"
+    }
+  ]
+}
