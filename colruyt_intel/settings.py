@@ -28,6 +28,7 @@ class Settings:
     snapshot_retention_days: int
     port: int
     log_dir: Path
+    lang: str
 
     @property
     def receipts_dir(self) -> Path:
@@ -50,4 +51,5 @@ class Settings:
             snapshot_retention_days=int(env("COLRUYT_SNAPSHOT_RETENTION_DAYS") or 21),
             port=int(env("COLRUYT_PORT") or 8097),
             log_dir=Path(env("COLRUYT_LOG_DIR") or ROOT / "logs"),
+            lang=env("COLRUYT_LANG") or "fr",
         )

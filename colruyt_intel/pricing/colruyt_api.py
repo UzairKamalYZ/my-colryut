@@ -21,7 +21,7 @@ from colruyt_intel.pricing.source import CatalogHit, PriceQuote, SourceBlocked
 log = logging.getLogger(__name__)
 
 MODEL_URL = "https://www.colruyt.be/content/clp/nl.model.json"
-API_BASE = "https://apip.colruyt.be/gateway/emec.colruyt.protected.bffsvc/cg/nl/api"
+API_BASE = "https://apip.colruyt.be/gateway/emec.colruyt.protected.bffsvc/cg/{lang}/api"
 SITE = "https://www.colruyt.be"
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -49,8 +49,10 @@ class ColruytApiSource:
         client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         rng: random.Random | None = None,
+        lang: str = "nl",
     ) -> None:
         self.place_id = place_id
+        self._api_base = API_BASE.format(lang=lang)
         self._owns_client = client is None
         self._client = client if client is not None else httpx.Client(timeout=30.0)
         self._sleep = sleep
@@ -71,7 +73,7 @@ class ColruytApiSource:
     def search_products(self, term: str) -> list[dict[str, Any]]:
         """Raw product dicts from the search endpoint (one call)."""
         url = (
-            f"{API_BASE}/product-search-prs?searchTerm={quote_plus(term)}&placeId={self.place_id}"
+            f"{self._api_base}/product-search-prs?searchTerm={quote_plus(term)}&placeId={self.place_id}"
             f"&size={SEARCH_SIZE}&sort=relevancy+desc&skip=0"
         )
         return list(self._api_get(url).get("products") or [])
@@ -82,7 +84,7 @@ class ColruytApiSource:
         nos = [str(n) for n in technical_article_nos]
         for start in range(0, len(nos), BATCH_SIZE):
             csv = ",".join(quote(n, safe="") for n in nos[start:start + BATCH_SIZE])
-            url = f"{API_BASE}/products?placeId={self.place_id}&dataGroup=ALL&technicalArtNos={csv}"
+            url = f"{self._api_base}/products?placeId={self.place_id}&dataGroup=ALL&technicalArtNos={csv}"
             products.extend(self._api_get(url).get("products") or [])
         return products
 

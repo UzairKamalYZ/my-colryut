@@ -73,3 +73,63 @@ def test_db_override_keeps_pdfs_next_to_that_db(run, folder, tmp_path):
     assert code == 0
     assert len(list((db.parent / "receipts").glob("*.pdf"))) == 2
     assert not (tmp_path / "data" / "receipts").exists()
+
+
+def test_import_triggers_pattern_recompute(run, folder, tmp_path):
+    run("import", str(folder))
+    from colruyt_intel.db.schema import connect
+    conn = connect(tmp_path / "data" / "colruyt.db")
+    products = conn.execute("select count(*) from products").fetchone()[0]
+    patterns = conn.execute("select count(*) from product_patterns").fetchone()[0]
+    trips = conn.execute("select count(*) from trips").fetchone()[0]
+    assert (products, patterns, trips) == (10, 10, 2)
+
+
+def test_patterns_command_prints_cadence_table(run, folder):
+    run("import", str(folder))
+    code, out = run("patterns", "--all")
+    assert code == 0
+    assert "one-off: 10" in out
+    assert "EVERYDAY Lait entier brique 1L" in out
+
+
+class StubSource:
+    name = "colruyt-api"
+
+    def __init__(self, error=None):
+        self.error = error
+
+    def fetch_products(self, nos):
+        if self.error:
+            raise self.error
+        return []
+
+    def search_products(self, term):
+        return []
+
+    def close(self):
+        pass
+
+
+def test_map_command_prints_report(run, folder, monkeypatch):
+    run("import", str(folder))
+    monkeypatch.setattr(cli, "make_source", lambda settings: StubSource())
+    code, out = run("map")
+    assert code == 0
+    assert "unmatched: 10" in out
+
+
+def test_map_command_reports_api_error_without_traceback(run, folder, monkeypatch):
+    from colruyt_intel.pricing.colruyt_api import ColruytApiError
+    run("import", str(folder))
+    monkeypatch.setattr(cli, "make_source", lambda settings: StubSource(ColruytApiError("HTTP 500")))
+    code, out = run("map")
+    assert code == 1
+    assert "HTTP 500" in out
+
+
+def test_recompute_command(run, folder):
+    run("import", str(folder))
+    code, out = run("recompute")
+    assert code == 0
+    assert "10 product patterns" in out

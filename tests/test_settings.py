@@ -13,6 +13,7 @@ def test_defaults_without_env(monkeypatch, tmp_path):
     assert s.receipts_dir == tmp_path / "receipts"
     assert (s.place_id, s.port, s.snapshot_retention_days, s.timezone) == (474, 8097, 21, "Europe/Brussels")
     assert s.run_at == ("03:00",)
+    assert s.lang == "fr"
 
 
 def test_env_overrides(monkeypatch, tmp_path):

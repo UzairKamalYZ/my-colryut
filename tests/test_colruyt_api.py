@@ -174,3 +174,18 @@ def test_fetch_prices_builds_quotes():
         quotes = src.fetch_prices(["26168", "500123", "4100"])
     assert [q.technical_article_no for q in quotes] == ["26168", "500123", "4100"]
     assert src.name == "colruyt-api"
+
+
+def test_language_is_used_in_api_path():
+    fake = FakeColruyt()
+    client = httpx.Client(transport=httpx.MockTransport(fake))
+    with ColruytApiSource(474, client=client, sleep=lambda s: None, lang="fr") as source:
+        source.search_products("26168")
+    assert "/cg/fr/api/product-search-prs" in fake.api_requests[0].url.path
+
+
+def test_default_language_is_dutch_path():
+    fake = FakeColruyt()
+    with make_source(fake) as source:
+        source.search_products("26168")
+    assert "/cg/nl/api/" in fake.api_requests[0].url.path
