@@ -185,9 +185,9 @@ create unique index if not exists price_snapshots_day
 """
 
 
-def connect(db_file: Path) -> sqlite3.Connection:
+def connect(db_file: Path, *, check_same_thread: bool = True) -> sqlite3.Connection:
     db_file.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(db_file)
+    conn = sqlite3.connect(db_file, check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     conn.execute("pragma foreign_keys = on")
     conn.execute("pragma journal_mode = wal")
