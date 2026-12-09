@@ -145,14 +145,33 @@ def test_delay_between_calls_is_5_to_8_seconds():
     assert len(set(delays)) > 1  # random, not a fixed pause
 
 
-def test_batch_is_chunked_by_50():
+def test_batch_is_chunked_by_25():
+    """The real endpoint returns at most 25 products per call (seen 2026-12-09: 3 calls of 50 gave 75)."""
     fake = FakeColruyt(products={"products": []})
-    nos = [str(n) for n in range(1000, 1120)]
+    nos = [str(n) for n in range(1000, 1060)]
     with make_source(fake) as src:
         assert src.fetch_products(nos) == []
     sent = [r.url.params["technicalArtNos"].split(",") for r in fake.api_requests]
-    assert [len(s) for s in sent] == [50, 50, 20]
+    assert [len(s) for s in sent] == [25, 25, 10]
     assert sum(sent, []) == nos
+
+
+def test_batch_gets_every_product_when_the_api_caps_pages_at_25():
+    def capped(request):
+        nos = request.url.params.get("technicalArtNos", "").split(",")
+        return httpx.Response(200, json={"products": [
+            {"technicalArticleNumber": n, "commercialArticleNumber": n} for n in nos][:25]})
+
+    class Fake(FakeColruyt):
+        def __call__(self, request):
+            if request.url.path.endswith("/api/products") and request.headers.get("x-cg-apikey") == self.valid_key:
+                self.requests.append(request)
+                return capped(request)
+            return super().__call__(request)
+
+    nos = [str(n) for n in range(1000, 1060)]
+    with make_source(Fake()) as src:
+        assert len(src.fetch_products(nos)) == 60
 
 
 def test_quote_from_product_reads_price_unit_and_promo():

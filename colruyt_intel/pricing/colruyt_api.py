@@ -28,7 +28,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 BLOCK_STATUSES = frozenset({403, 405, 429, 456})
-BATCH_SIZE = 50
+BATCH_SIZE = 25  # the products endpoint returns at most 25 per call
 DELAY_SECONDS = (5.0, 8.0)
 SEARCH_SIZE = 5
 
