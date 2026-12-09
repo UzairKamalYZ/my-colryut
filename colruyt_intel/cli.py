@@ -4,6 +4,8 @@
   python -m colruyt_intel.cli map                      map receipt articles to the Colruyt catalog
   python -m colruyt_intel.cli patterns [--all]         print the cadence table
   python -m colruyt_intel.cli recompute                recompute trips and every product pattern
+  python -m colruyt_intel.cli crawl --once             one price crawl now (the nightly one runs in the app)
+  python -m colruyt_intel.cli purge                    apply snapshot and crawl-run retention now
 """
 from __future__ import annotations
 
@@ -21,7 +23,10 @@ from colruyt_intel.ingest.pdf_text import NoTextLayer, extract_pages  # noqa: F4
 from colruyt_intel.ingest.summary import eur, format_summary  # noqa: F401  (eur re-exported)
 from colruyt_intel.logging_setup import setup_logging
 from colruyt_intel.patterns.recompute import recompute_patterns, recompute_trips
+from colruyt_intel.pricing.backoff import blocked_until
 from colruyt_intel.pricing.colruyt_api import ColruytApiError, ColruytApiSource
+from colruyt_intel.pricing.crawler import run_crawl
+from colruyt_intel.pricing.retention import purge
 from colruyt_intel.settings import Settings
 
 log = logging.getLogger("colruyt_intel.cli")
@@ -156,6 +161,46 @@ def _cmd_recompute(settings: Settings) -> int:
     return 0
 
 
+def _cmd_crawl(args: argparse.Namespace, settings: Settings) -> int:
+    if not args.once:
+        print("Use `crawl --once` for a manual run; the nightly crawl runs inside the app "
+              "(python -m colruyt_intel.main).", file=sys.stderr)
+        return 2
+    conn = connect(settings.db_file)
+    try:
+        init_db(conn)
+        source = make_source(settings)
+        try:
+            report = run_crawl(conn, source, place_id=settings.place_id, now=_now(), trigger="once",
+                               snapshot_days=settings.snapshot_retention_days, tz=settings.timezone)
+        finally:
+            source.close()
+        print("Crawl")
+        print(f"  status: {report.status}  products_ok: {report.products_ok}  "
+              f"products_failed: {report.products_failed}  changes: {report.changes}")
+        error = conn.execute("select error from crawl_runs where id = ?", (report.run_id,)).fetchone()[0]
+        until = blocked_until(conn, source.name)
+        if report.blocked or (until is not None and until > _now()):
+            print(f"  Colruyt blocked us; backing off until {until.isoformat(timespec='seconds') if until else '?'} (UTC).")
+        elif error:
+            print(f"  error: {error}")
+    finally:
+        conn.close()
+    return 0 if report.status == "ok" else 1
+
+
+def _cmd_purge(settings: Settings) -> int:
+    conn = connect(settings.db_file)
+    try:
+        init_db(conn)
+        snapshots, runs = purge(conn, now=_now(), snapshot_days=settings.snapshot_retention_days)
+        print(f"Retention: snapshots removed: {snapshots} (older than {settings.snapshot_retention_days} days), "
+              f"runs removed: {runs} (older than 90 days)")
+    finally:
+        conn.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="colruyt_intel.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -166,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     p_patterns = sub.add_parser("patterns", help="print the cadence table")
     p_patterns.add_argument("--all", action="store_true", help="include products bought on fewer than 3 trips")
     sub.add_parser("recompute", help="recompute trip types and all product patterns")
+    p_crawl = sub.add_parser("crawl", help="crawl current prices from colruyt.be")
+    p_crawl.add_argument("--once", action="store_true", help="run one crawl now and exit")
+    sub.add_parser("purge", help="delete old price snapshots and crawl runs")
     args = parser.parse_args(argv)
 
     settings = Settings.from_env()
@@ -178,6 +226,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_patterns(args, settings)
     if args.command == "recompute":
         return _cmd_recompute(settings)
+    if args.command == "crawl":
+        return _cmd_crawl(args, settings)
+    if args.command == "purge":
+        return _cmd_purge(settings)
     return 2
 
 

@@ -133,3 +133,69 @@ def test_recompute_command(run, folder):
     code, out = run("recompute")
     assert code == 0
     assert "10 product patterns" in out
+
+
+class CrawlStub(StubSource):
+    def __init__(self, error=None):
+        super().__init__(error)
+        self.closed = False
+
+    def fetch_products(self, nos):
+        if self.error:
+            raise self.error
+        return [{"technicalArticleNumber": n, "price": {"basicPrice": 1.49, "measurementUnitPrice": 1.49,
+                                                        "measurementUnit": "L"}} for n in nos]
+
+    def close(self):
+        self.closed = True
+
+
+def _map_one(tmp_path):
+    from colruyt_intel.db.schema import connect
+    conn = connect(tmp_path / "data" / "colruyt.db")
+    with conn:
+        conn.execute("update products set technical_article_no = '999' where id = (select min(id) from products)")
+    return conn
+
+
+def test_crawl_once_runs_a_crawl(run, folder, monkeypatch, tmp_path):
+    run("import", str(folder))
+    conn = _map_one(tmp_path)
+    stub = CrawlStub()
+    monkeypatch.setattr(cli, "make_source", lambda settings: stub)
+    code, out = run("crawl", "--once")
+    assert code == 0
+    assert "status: ok" in out and "products_ok: 1" in out
+    assert stub.closed
+    assert conn.execute("select trigger from crawl_runs").fetchone()[0] == "once"
+    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == 1
+    conn.close()
+
+
+def test_crawl_once_reports_block(run, folder, monkeypatch, tmp_path):
+    from colruyt_intel.pricing.source import SourceBlocked
+    run("import", str(folder))
+    _map_one(tmp_path).close()
+    monkeypatch.setattr(cli, "make_source", lambda settings: CrawlStub(SourceBlocked(456)))
+    code, out = run("crawl", "--once")
+    assert code == 1
+    assert "status: stopped" in out and "backing off until" in out
+
+
+def test_crawl_without_once_explains(run):
+    code, _ = run("crawl")
+    assert code == 2
+
+
+def test_purge_command(run, tmp_path):
+    from colruyt_intel.db.schema import connect, init_db
+    conn = connect(tmp_path / "data" / "colruyt.db")
+    init_db(conn)
+    with conn:
+        conn.execute("insert into price_snapshots (technical_article_no, place_id, crawled_at, crawl_day)"
+                     " values ('1', 474, '2020-01-01T00:00:00+00:00', '2020-01-01')")
+        conn.execute("insert into crawl_runs (started_at, status) values ('2020-01-01T00:00:00+00:00', 'ok')")
+    code, out = run("purge")
+    assert code == 0
+    assert "snapshots removed: 1" in out and "runs removed: 1" in out
+    conn.close()
