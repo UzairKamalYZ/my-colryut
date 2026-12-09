@@ -24,10 +24,21 @@ log = logging.getLogger(__name__)
 EXACT_CONFIDENCE = 1.0
 SEARCH_NUMBER_CONFIDENCE = 0.95
 REVIEW_THRESHOLD = 0.8
-PERISHABLE_CATEGORIES = frozenset({
-    "Zuivel", "Groenten en fruit", "Vlees", "Vis", "Brood en ontbijt", "Kaas", "Charcuterie",
-    "Verse maaltijden",
+# Food in these top categories keeps for months. Any other food category (Crémerie, Légumes et fruits,
+# Boulangerie, Boucherie, an unknown new one...) counts as perishable: the safe default for bulk advice.
+# Names in French (COLRUYT_LANG=fr, as seen in the real catalog on 2026-12-09) and Dutch.
+SHELF_STABLE_CATEGORIES = frozenset({
+    "Epicerie", "Conserves", "Boissons", "Biscuits/Chocolat/Confiserie", "Chips/Amuse-gueules",
+    "Kruidenierswaren", "Conserven", "Dranken", "Koeken/Chocolade/Snoep", "Koekjes/Chocolade/Snoepgoed",
+    "Chips/Borrelhapjes",
 })
+# Non-food top categories (never perishable). Used when re-deriving from stored rows, which lack IsFoodArticle.
+NON_FOOD_CATEGORIES = frozenset({
+    "Entretien/Ménage", "Soins pour le corps/Parfumerie", "Bébé", "Animaux", "Maison/Jardin",
+    "Onderhoud/Huishouden", "Lichaamsverzorging/Parfumerie", "Baby", "Dieren", "Huis/Tuin",
+})
+FROZEN_CATEGORIES = frozenset({"Surgelés", "Diepvries"})
+_KEEPS = SHELF_STABLE_CATEGORIES | NON_FOOD_CATEGORIES
 
 _TOKEN_RE = re.compile(r"\d+(?:\.\d+)?[a-z]*|[a-z]+")
 
@@ -141,7 +152,25 @@ def is_perishable(product: dict[str, Any]) -> bool:
     food = _flag(product, "IsFoodArticle", "isFoodArticle")
     frozen = _flag(product, "IsFrozenArticle", "isFrozenArticle")
     category = product.get("topCategoryName")
-    return food and not frozen and (not category or category in PERISHABLE_CATEGORIES)
+    return food and not frozen and category not in SHELF_STABLE_CATEGORIES
+
+
+def refresh_perishable(conn: sqlite3.Connection) -> int:
+    """Re-derive is_perishable from the stored category/frozen flag (repairs rows mapped with older rules)
+    and drop pack-size variants of perishable products, which bulk advice must never use."""
+    marks = ",".join("?" * len(_KEEPS))
+    frozen_marks = ",".join("?" * len(FROZEN_CATEGORIES))
+    with conn:
+        conn.execute(f"update products set is_frozen = 1 where category in ({frozen_marks}) and coalesce(is_frozen, 0) = 0",
+                     list(FROZEN_CATEGORIES))
+        changed = conn.execute(
+            f"""update products set is_perishable =
+                    case when is_frozen = 1 or category in ({marks}) then 0 else 1 end
+                where category is not null and mapping_status != 'ignored'
+                  and coalesce(is_perishable, -1) != case when is_frozen = 1 or category in ({marks}) then 0 else 1 end""",
+            [*_KEEPS, *_KEEPS]).rowcount
+        conn.execute("delete from product_variants where product_id in (select id from products where is_perishable = 1)")
+    return changed
 
 
 def _flag(product: dict[str, Any], *keys: str) -> bool:

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from colruyt_intel.catalog.mapping import is_perishable, map_products
+from colruyt_intel.catalog.mapping import is_perishable, map_products, refresh_perishable
 from colruyt_intel.pricing.backoff import blocked_until, record_block
 from colruyt_intel.pricing.crawler import CrawlReport, run_crawl
 from colruyt_intel.pricing.source import SourceBlocked
@@ -91,6 +91,7 @@ def nightly_job(conn: sqlite3.Connection, source, *, place_id: int, now: datetim
                 log.info("Filled product info for %d products", filled)
         except SourceBlocked as exc:
             record_block(conn, source.name, exc.status, exc.retry_after, _utcnow())
+    refresh_perishable(conn)
     try:
         backup_db(conn, backup_dir, today=now.astimezone(ZoneInfo(tz)).date().isoformat())
     except Exception:

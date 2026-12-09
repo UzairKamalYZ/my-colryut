@@ -107,3 +107,11 @@ def test_backup_keeps_the_newest_14(conn, tmp_path):
     names = sorted(p.name for p in d.iterdir())
     assert len(names) == 14
     assert names[-1] == "colruyt-2026-12-09.db" and names[0] == "colruyt-2026-11-08.db"
+
+
+def test_nightly_repairs_perishable_flags(conn, tmp_path):
+    add_product(conn, 111, tech="111")
+    with conn:
+        conn.execute("update products set category = 'Crémerie', is_perishable = 0, is_frozen = 0")
+    nightly_job(conn, Source([raw("111")]), place_id=474, now=NOW, trigger="schedule", backup_dir=tmp_path / "b")
+    assert conn.execute("select is_perishable from products").fetchone()[0] == 1

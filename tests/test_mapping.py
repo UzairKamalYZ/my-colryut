@@ -231,3 +231,55 @@ def test_mapping_stores_frozen_flag_and_image(conn):
     map_products(conn, FakeSource(batch=[YOGHURT, FROZEN]), now=NOW)
     assert (product(conn, 26168)["is_frozen"], product(conn, 12345)["is_frozen"]) == (0, 1)
     assert product(conn, 26168)["image_url"] == YOGHURT.get("thumbNail")
+
+
+def _p(category, food=True, frozen=False):
+    return {"topCategoryName": category, "IsFoodArticle": food, "IsFrozenArticle": frozen}
+
+
+def test_french_fresh_categories_are_perishable():
+    from colruyt_intel.catalog.mapping import is_perishable
+    for cat in ("Crémerie", "Légumes et fruits", "Boulangerie/Petit-déjeuner", "Boucherie", "Something new"):
+        assert is_perishable(_p(cat)) is True, cat
+
+
+def test_shelf_stable_frozen_and_non_food_are_not_perishable():
+    from colruyt_intel.catalog.mapping import is_perishable
+    for cat in ("Epicerie", "Conserves", "Boissons", "Biscuits/Chocolat/Confiserie", "Chips/Amuse-gueules",
+                "Kruidenierswaren", "Dranken"):
+        assert is_perishable(_p(cat)) is False, cat
+    assert is_perishable(_p("Surgelés", frozen=True)) is False
+    assert is_perishable(_p("Entretien/Ménage", food=False)) is False
+
+
+def test_refresh_perishable_repairs_stored_rows_and_drops_their_variants(conn):
+    from colruyt_intel.catalog.mapping import refresh_perishable
+    seed(conn, (26168, "yaourt"), (13028, "huile"), (12345, "frites"))
+    with conn:
+        conn.execute("update products set category='Crémerie', is_perishable=0, is_frozen=0 where article_no=26168")
+        conn.execute("update products set category='Epicerie', is_perishable=1, is_frozen=0 where article_no=13028")
+        conn.execute("update products set category='Surgelés', is_perishable=0, is_frozen=1 where article_no=12345")
+        yid = product(conn, 26168)["id"]
+        conn.execute("insert into product_variants (product_id, technical_article_no, name) values (?, '999', 'yaourt 1kg')", (yid,))
+    refresh_perishable(conn)
+    assert [product(conn, a)["is_perishable"] for a in (26168, 13028, 12345)] == [1, 0, 0]
+    assert conn.execute("select count(*) from product_variants").fetchone()[0] == 0
+
+
+def test_refresh_keeps_non_food_categories_non_perishable(conn):
+    from colruyt_intel.catalog.mapping import refresh_perishable
+    seed(conn, (33516, "papier toilette"), (40413, "shampoing"))
+    with conn:
+        conn.execute("update products set category='Entretien/Ménage', is_perishable=0, is_frozen=0 where article_no=33516")
+        conn.execute("update products set category='Soins pour le corps/Parfumerie', is_perishable=0, is_frozen=0 where article_no=40413")
+    refresh_perishable(conn)
+    assert [product(conn, a)["is_perishable"] for a in (33516, 40413)] == [0, 0]
+
+
+def test_refresh_treats_frozen_category_as_frozen(conn):
+    from colruyt_intel.catalog.mapping import refresh_perishable
+    seed(conn, (12345, "frites"))
+    with conn:
+        conn.execute("update products set category='Surgelés', is_perishable=1, is_frozen=null")
+    refresh_perishable(conn)
+    assert (product(conn, 12345)["is_perishable"], product(conn, 12345)["is_frozen"]) == (0, 1)
