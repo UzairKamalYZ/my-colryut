@@ -224,3 +224,10 @@ def test_limit_caps_products_handled_per_run(conn):
     assert src.batch_calls == [["111", "222"]]
     assert src.search_calls == ["111", "222"]
     assert (report.mapped_search, report.remaining) == (2, 1)
+
+
+def test_mapping_stores_frozen_flag_and_image(conn):
+    seed(conn, (26168, "yaourt"), (12345, "frites"))
+    map_products(conn, FakeSource(batch=[YOGHURT, FROZEN]), now=NOW)
+    assert (product(conn, 26168)["is_frozen"], product(conn, 12345)["is_frozen"]) == (0, 1)
+    assert product(conn, 26168)["image_url"] == YOGHURT.get("thumbNail")

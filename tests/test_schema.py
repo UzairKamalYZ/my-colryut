@@ -61,7 +61,7 @@ def test_migrations_add_phase4_columns_and_daily_snapshot_uniqueness(tmp_path):
     conn = connect(tmp_path / "t.db")
     init_db(conn)
     assert {"crawl_day"} <= _cols(conn, "price_snapshots")
-    assert {"image_url", "variants_checked_at"} <= _cols(conn, "products")
+    assert {"image_url", "variants_checked_at", "is_frozen"} <= _cols(conn, "products")
     row = ("123", 474, "2026-12-08", "2026-12-08T03:00:00+00:00")
     sql = "insert into price_snapshots (technical_article_no, place_id, crawl_day, crawled_at) values (?,?,?,?)"
     conn.execute(sql, row)

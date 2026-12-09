@@ -176,6 +176,7 @@ MIGRATIONS: list[tuple[str, str, str]] = [
     ("price_snapshots", "crawl_day", "text"),
     ("products", "image_url", "text"),
     ("products", "variants_checked_at", "text"),
+    ("products", "is_frozen", "integer"),
 ]
 
 # Indexes that depend on migrated columns.
