@@ -298,3 +298,33 @@ def test_end_to_end_block_from_http_456(conn):
         report = run_crawl(conn, src, place_id=474, now=DAY1)
     assert (report.status, report.blocked) == ("stopped", True)
     assert blocked_until(conn, "colruyt-api") is not None
+
+
+DAY = datetime(2026, 12, 9, 2, 0, tzinfo=timezone.utc)
+
+
+def test_low_confidence_auto_mappings_are_not_crawled(conn):
+    add_product(conn, 1, tech="111")
+    add_product(conn, 2, tech="222")
+    with conn:
+        conn.execute("update products set mapping_confidence = 0.3 where article_no = 2")
+    src = StubSource([prod("111", 100), prod("222", 200)])
+    crawl(conn, src, DAY)
+    assert src.fetched == [["111"]]
+
+
+def test_missing_products_are_listed_on_the_site_row(conn):
+    add_product(conn, 1, tech="111")
+    add_product(conn, 2, tech="222")
+    crawl(conn, StubSource([prod("111", 100)]), DAY)
+    detail = conn.execute("select detail from crawl_run_sites").fetchone()[0]
+    assert "1 of 2 products not returned" in detail and "222" in detail
+
+
+def test_crawl_block_backoff_starts_at_the_block(conn):
+    add_product(conn, 1, tech="111")
+    src = StubSource([prod("111", 100)])
+    src.error = SourceBlocked(456)
+    later = DAY + timedelta(minutes=4)
+    crawl(conn, src, DAY, clock=lambda: later)
+    assert blocked_until(conn, "colruyt-api") == later + timedelta(hours=1)

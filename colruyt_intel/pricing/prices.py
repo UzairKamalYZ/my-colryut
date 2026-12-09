@@ -48,7 +48,12 @@ def current_prices(conn: sqlite3.Connection, *, today: date) -> dict[int, Curren
     weighed = _weighed_articles(conn)
     fresh_from = (today - timedelta(days=FRESH_DAYS)).isoformat()
     prices: dict[int, CurrentPrice] = {}
-    products = conn.execute("select id, article_no, technical_article_no from products order by id").fetchall()
+    # Only trusted mappings feed crawl prices; a low-confidence guess falls back to the receipt price.
+    products = conn.execute(
+        """select id, article_no,
+                  case when mapping_status = 'confirmed' or coalesce(mapping_confidence, 1.0) >= 0.8
+                       then technical_article_no end as technical_article_no
+           from products order by id""").fetchall()
     for product_id, article_no, tech in products:
         is_weighed = article_no in weighed
         past = _price_14d_ago(conn, tech, today, is_weighed) if tech else None

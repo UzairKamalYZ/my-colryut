@@ -78,7 +78,7 @@ def nightly_job(conn: sqlite3.Connection, source, *, place_id: int, now: datetim
                 snapshot_days: int = 21, tz: str = "Europe/Brussels") -> CrawlReport:
     # Prices first: Colruyt blocks after roughly 50 calls an hour, and tonight's prices matter most.
     report = run_crawl(conn, source, place_id=place_id, now=now, trigger=trigger,
-                       snapshot_days=snapshot_days, tz=tz)
+                       snapshot_days=snapshot_days, tz=tz, clock=_utcnow)
     # Then use what is left of the budget: finish pending mappings (priced from tomorrow), fill product info.
     if not _blocked(conn, source, now):
         mapping = map_products(conn, source, now=now, clock=_utcnow, limit=map_limit)

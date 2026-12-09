@@ -122,3 +122,15 @@ def test_variant_prices_use_latest_snapshot_with_a_price(conn):
     add_snapshot(conn, "26170", "2026-12-07", 799, unit_price=133, unit="L")
     add_snapshot(conn, "26170", "2026-12-08", 829, unit_price=138, unit="L")
     assert variant_prices(conn) == {pid: [VariantPrice("26170", "EVERYDAY yoghurt vol 6x1L", "6x1L", 6.0, "L", 829, 138)]}
+
+
+def test_low_confidence_mapping_falls_back_to_the_receipt_price(conn):
+    from datetime import date as _date
+    from colruyt_intel.pricing.prices import current_prices
+    pid = add_product(conn, 1, tech="111")
+    add_receipt_line(conn, 1, "2026-12-04T10:00", 1490)
+    add_snapshot(conn, "111", "2026-12-08", 999)
+    with conn:
+        conn.execute("update products set mapping_confidence = 0.3 where id = ?", (pid,))
+    cp = current_prices(conn, today=_date(2026, 12, 9))[pid]
+    assert (cp.source, cp.price_cents) == ("receipt", 149)

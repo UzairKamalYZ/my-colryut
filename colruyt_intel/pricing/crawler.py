@@ -6,6 +6,8 @@ Run rows follow the uk-agents crawl_runs / crawl_run_sites contract that my-stat
 """
 from __future__ import annotations
 
+from typing import Callable
+
 import logging
 import math
 import sqlite3
@@ -66,7 +68,9 @@ class _CountingSource:
 
 def run_crawl(conn: sqlite3.Connection, source: CrawlSource, *, place_id: int, now: datetime,
               trigger: str = "schedule", variant_searches: int = 5,
-              snapshot_days: int = DEFAULT_SNAPSHOT_DAYS, tz: str = LOCAL_TZ) -> CrawlReport:
+              snapshot_days: int = DEFAULT_SNAPSHOT_DAYS, tz: str = LOCAL_TZ,
+              clock: Callable[[], datetime] | None = None) -> CrawlReport:
+    """`clock` gives the time of a block (default: `now`), so a long run's backoff starts at the block."""
     now = now.astimezone(timezone.utc)
     started = now.isoformat(timespec="seconds")
     site = f"colruyt-{place_id}"
@@ -92,6 +96,7 @@ def run_crawl(conn: sqlite3.Connection, source: CrawlSource, *, place_id: int, n
     crawl_day = now.astimezone(ZoneInfo(tz)).date().isoformat()
     ok = failed = found = indexed = changes = 0
     status, site_status, blocked, error = "ok", "ok", False, None
+    detail: str | None = None   # note on the site row only (my-stats shows crawl_runs.error as a failure)
     try:
         owners = _owners(conn)
         nos = list(owners) + [n for n in _variant_nos(conn) if n not in owners]
@@ -124,11 +129,16 @@ def run_crawl(conn: sqlite3.Connection, source: CrawlSource, *, place_id: int, n
                 )
                 indexed += 1
         ok, failed = len(crawled), len(nos) - len(crawled)
+        if failed:
+            missing = [n for n in nos if n not in crawled]
+            detail = (f"{failed} of {len(nos)} products not returned by Colruyt: "
+                      + ", ".join(missing[:MISSING_LISTED]) + (" …" if failed > MISSING_LISTED else ""))
+            log.warning(detail)
         discover_variants(conn, counting, crawled, now=now, limit=variant_searches)
         purge(conn, now=now, snapshot_days=snapshot_days)
         clear(conn, source.name)
     except SourceBlocked as exc:
-        record_block(conn, source.name, exc.status, exc.retry_after, now)
+        record_block(conn, source.name, exc.status, exc.retry_after, clock() if clock else now)
         status, site_status, blocked, error = "stopped", "blocked", True, str(exc)
     except Exception as exc:  # recorded on the run; the scheduler keeps going
         log.exception("Crawl failed")
@@ -144,7 +154,7 @@ def run_crawl(conn: sqlite3.Connection, source: CrawlSource, *, place_id: int, n
         conn.execute(
             """insert into crawl_run_sites (run_id, site, status, pages, found, new, indexed, detail)
                values (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (run_id, site, site_status, counting.pages, found, changes, indexed, error),
+            (run_id, site, site_status, counting.pages, found, changes, indexed, error or detail),
         )
     report = CrawlReport(run_id, status, ok, failed, changes, blocked)
     log.info("Crawl %s: %s", trigger, report)
@@ -194,12 +204,18 @@ def _promo_text(promo: dict[str, Any]) -> str | None:
     return None
 
 
+# Mappings we trust for prices: confirmed by you, or automatic with confidence >= the review threshold.
+TRUSTED_MAPPING = ("technical_article_no is not null and mapping_status != 'ignored'"
+                   " and (mapping_status = 'confirmed' or coalesce(mapping_confidence, 1.0) >= 0.8)")
+MISSING_LISTED = 20
+
+
 def _owners(conn: sqlite3.Connection) -> dict[str, int]:
     """Technical number -> product id (the lowest id when two products share a number), in id order."""
     owners: dict[str, int] = {}
     for pid, tech in conn.execute(
-        """select id, technical_article_no from products
-           where technical_article_no is not null and mapping_status != 'ignored' order by id"""
+        f"""select id, technical_article_no from products
+           where {TRUSTED_MAPPING} order by id"""
     ):
         owners.setdefault(str(tech), pid)
     return owners
