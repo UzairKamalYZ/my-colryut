@@ -1,4 +1,4 @@
-.PHONY: test import map patterns recompute
+.PHONY: test import map patterns recompute crawl purge
 
 test:
 	uv run python -m pytest -q
@@ -15,3 +15,9 @@ patterns:
 
 recompute:
 	uv run python -m colruyt_intel.cli recompute
+
+crawl:
+	uv run python -m colruyt_intel.cli crawl --once
+
+purge:
+	uv run python -m colruyt_intel.cli purge
