@@ -165,10 +165,12 @@ def test_crawl_once_runs_a_crawl(run, folder, monkeypatch, tmp_path):
     monkeypatch.setattr(cli, "make_source", lambda settings: stub)
     code, out = run("crawl", "--once")
     assert code == 0
-    assert "status: ok" in out and "products_ok: 1" in out
+    assert "status: ok" in out
     assert stub.closed
     assert conn.execute("select trigger from crawl_runs").fetchone()[0] == "once"
-    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == 1
+    # the nightly job maps pending products first, then snapshots every mapped one
+    mapped = conn.execute("select count(*) from products where technical_article_no is not null").fetchone()[0]
+    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == mapped >= 1
     conn.close()
 
 
@@ -199,3 +201,12 @@ def test_purge_command(run, tmp_path):
     assert code == 0
     assert "snapshots removed: 1" in out and "runs removed: 1" in out
     conn.close()
+
+
+def test_crawl_once_runs_the_full_nightly_job(run, folder, monkeypatch, tmp_path):
+    run("import", str(folder))
+    _map_one(tmp_path).close()
+    monkeypatch.setattr(cli, "make_source", lambda settings: CrawlStub())
+    run("crawl", "--once")
+    backups = list((tmp_path / "data" / "backups").glob("colruyt-*.db"))
+    assert len(backups) == 1

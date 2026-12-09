@@ -25,7 +25,7 @@ from colruyt_intel.learning import articles_of_receipts, learn
 from colruyt_intel.logging_setup import setup_logging
 from colruyt_intel.pricing.backoff import blocked_until
 from colruyt_intel.pricing.colruyt_api import ColruytApiError, ColruytApiSource
-from colruyt_intel.pricing.crawler import run_crawl
+from colruyt_intel.nightly import nightly_job
 from colruyt_intel.pricing.retention import purge
 from colruyt_intel.settings import Settings
 
@@ -161,8 +161,9 @@ def _cmd_crawl(args: argparse.Namespace, settings: Settings) -> int:
         init_db(conn)
         source = make_source(settings)
         try:
-            report = run_crawl(conn, source, place_id=settings.place_id, now=_now(), trigger="once",
-                               snapshot_days=settings.snapshot_retention_days, tz=settings.timezone)
+            report = nightly_job(conn, source, place_id=settings.place_id, now=_now(), trigger="once",
+                                 backup_dir=settings.data_dir / "backups",
+                                 snapshot_days=settings.snapshot_retention_days, tz=settings.timezone)
         finally:
             source.close()
         print("Crawl")
