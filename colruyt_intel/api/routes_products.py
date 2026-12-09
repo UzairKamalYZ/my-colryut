@@ -65,10 +65,16 @@ def product_detail(product_id: int, request: Request, conn: sqlite3.Connection =
     changes = conn.execute(
         """select substr(changed_at, 1, 10) as date, field, old_value, new_value, delta_cents, delta_pct
            from price_changes where technical_article_no = ? order by changed_at""", (tech,)).fetchall()
+
     cp = current_prices(conn, today=request.app.state.today()).get(product_id)
     product = {k: p[k] for k in ("id", "article_no", "name", "technical_article_no", "content", "measurement_unit",
                                  "category", "is_perishable", "image_url", "mapping_status", "mapping_confidence")}
     product["mapping"] = _mapping_label(p)
+    weighed = conn.execute("select exists(select 1 from receipt_lines where article_no = ? and is_weighed)",
+                           (p["article_no"],)).fetchone()[0]
+    product["unit"] = "kg" if weighed else "pc"
+    product["price_cents"] = cp.price_cents if cp else None
+    product["promo_active"] = bool(cp and cp.promo_active)
     pat = None
     if pattern is not None:
         pat = {k: pattern[k] for k in pattern.keys() if k != "explanation"}

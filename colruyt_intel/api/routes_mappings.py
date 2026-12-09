@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from colruyt_intel.api.deps import get_conn
 from colruyt_intel.catalog.mapping import REVIEW_THRESHOLD
+from colruyt_intel.pricing.backoff import blocked_until, record_block
 from colruyt_intel.pricing.source import SourceBlocked
 
 router = APIRouter(prefix="/api/mappings")
@@ -46,9 +47,15 @@ def candidates(product_id: int, request: Request, q: str | None = None,
         raise HTTPException(404, "product not found")
     source = request.app.state.source_factory(request.app.state.settings)
     try:
-        hits = source.search_products(q or str(p["article_no"]))
-    except SourceBlocked as exc:
-        raise HTTPException(503, f"Colruyt is refusing requests right now (HTTP {exc.status}); try later") from exc
+        until = blocked_until(conn, source.name)
+        now = datetime.now(timezone.utc)
+        if until is not None and until > now:
+            raise HTTPException(503, f"Colruyt refused requests earlier; waiting until {until:%H:%M} UTC before asking again")
+        try:
+            hits = source.search_products(q or str(p["article_no"]))
+        except SourceBlocked as exc:
+            record_block(conn, source.name, exc.status, exc.retry_after, datetime.now(timezone.utc))
+            raise HTTPException(503, f"Colruyt is refusing requests right now (HTTP {exc.status}); try later") from exc
     finally:
         source.close()
     out = []

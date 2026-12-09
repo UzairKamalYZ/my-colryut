@@ -199,3 +199,33 @@ def test_crawler_run_now_and_cooldown(settings, tmp_path):
 def test_crawler_run_without_service(settings, tmp_path):
     r = _client_with(settings, tmp_path, None).post("/api/crawler/run", headers=H)
     assert r.status_code == 503
+
+
+def test_product_detail_carries_current_price_like_the_list(client):
+    pid = next(p["id"] for p in client.get("/api/products").json() if p["article_no"] == 17691)
+    product = client.get(f"/api/products/{pid}").json()["product"]
+    assert (product["price_cents"], product["unit"], product["promo_active"]) == (89, "pc", False)
+    apples = next(p["id"] for p in client.get("/api/products").json() if p["article_no"] == 8099)
+    assert client.get(f"/api/products/{apples}").json()["product"]["unit"] == "kg"
+
+
+class BlockingCatalog(StubCatalog):
+    calls = 0
+
+    def search_products(self, term):
+        BlockingCatalog.calls += 1
+        from colruyt_intel.pricing.source import SourceBlocked
+        raise SourceBlocked(456)
+
+
+def test_candidates_respect_and_record_the_backoff(settings, tmp_path, client):
+    from colruyt_intel.pricing.backoff import blocked_until
+    pid = client.get("/api/products").json()[0]["id"]
+    c = TestClient(create_app(settings, source_factory=lambda s: BlockingCatalog(), web_dist=tmp_path / "dist",
+                              today=lambda: TODAY))
+    assert c.get(f"/api/mappings/{pid}/candidates").status_code == 503
+    conn = connect(settings.db_file)
+    assert blocked_until(conn, "colruyt-api") is not None      # the block is recorded
+    conn.close()
+    assert c.get(f"/api/mappings/{pid}/candidates").status_code == 503
+    assert BlockingCatalog.calls == 1                            # second request made no call
