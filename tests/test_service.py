@@ -160,3 +160,17 @@ def test_thread_starts_runs_and_stops(settings, db):
         svc.stop()
     assert len(_runs(db)) == 1
     assert not svc.is_alive()
+
+
+def test_custom_job_runs_instead_of_plain_crawl(settings, db):
+    calls = []
+
+    def job(conn, source, *, place_id, now, trigger, snapshot_days, tz):
+        calls.append((place_id, trigger, snapshot_days, tz))
+        from colruyt_intel.pricing.crawler import run_crawl
+        return run_crawl(conn, source, place_id=place_id, now=now, trigger=trigger)
+
+    svc, _ = _service(settings, datetime(2026, 12, 9, 2, 0, tzinfo=UTC), job=job)
+    report = svc.run_once("request")
+    assert calls == [(474, "request", 21, "Europe/Brussels")]
+    assert report.status == "ok"

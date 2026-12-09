@@ -29,6 +29,7 @@ class Settings:
     port: int
     log_dir: Path
     lang: str
+    host: str = "127.0.0.1"
 
     @property
     def receipts_dir(self) -> Path:
@@ -52,4 +53,5 @@ class Settings:
             port=int(env("COLRUYT_PORT") or 8097),
             log_dir=Path(env("COLRUYT_LOG_DIR") or ROOT / "logs"),
             lang=env("COLRUYT_LANG") or "fr",
+            host=env("COLRUYT_HOST") or "127.0.0.1",
         )

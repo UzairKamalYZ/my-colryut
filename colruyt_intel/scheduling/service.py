@@ -31,11 +31,13 @@ def _utcnow() -> datetime:
 
 class CrawlerService:
     def __init__(self, settings: Settings, source_factory: Callable[[Settings], CrawlSource], *,
-                 clock: Callable[[], datetime] = _utcnow, tick_seconds: float = 1.0) -> None:
+                 clock: Callable[[], datetime] = _utcnow, tick_seconds: float = 1.0,
+                 job: Callable[..., CrawlReport] | None = None) -> None:
         parse_run_at(settings.run_at)          # fail at start-up on a bad COLRUYT_RUN_AT
         next_run(clock(), settings.run_at, settings.timezone)   # ... or a bad COLRUYT_TIMEZONE
         self.settings = settings
         self._source_factory = source_factory
+        self._job = job or run_crawl   # same keyword interface as run_crawl
         self._clock = clock
         self._tick_seconds = tick_seconds
         self._stop = threading.Event()
@@ -85,7 +87,7 @@ class CrawlerService:
                     init_db(conn)
                     source = self._source_factory(self.settings)
                     try:
-                        return run_crawl(conn, source, place_id=self.settings.place_id, now=self._clock(),
+                        return self._job(conn, source, place_id=self.settings.place_id, now=self._clock(),
                                          trigger=trigger, snapshot_days=self.settings.snapshot_retention_days,
                                          tz=self.settings.timezone)
                     finally:

@@ -25,3 +25,11 @@ def test_env_overrides(monkeypatch, tmp_path):
     assert s.db_file == tmp_path / "x.db"
     assert s.run_at == ("02:30", "14:00")
     assert s.place_id == 4076
+
+
+def test_host_defaults_to_localhost(monkeypatch, tmp_path):
+    monkeypatch.delenv("COLRUYT_HOST", raising=False)
+    monkeypatch.setenv("COLRUYT_DATA_DIR", str(tmp_path))
+    assert Settings.from_env(load_env_file=False).host == "127.0.0.1"
+    monkeypatch.setenv("COLRUYT_HOST", "172.17.0.1")
+    assert Settings.from_env(load_env_file=False).host == "172.17.0.1"
