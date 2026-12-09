@@ -97,7 +97,7 @@ function handleUpload(body: BodyInit | null | undefined): Response {
   const results: UploadResult[] = files.map((file) => {
     const name = file.name;
     if (!/\.pdf$/i.test(name) || (file.type && file.type !== "application/pdf")) {
-      return { filename: name, status: "rejected", reason: "Not a PDF", receipt_id: null };
+      return { filename: name, status: "failed", reason: "not a PDF", receipt_id: null };
     }
     if (seen.has(name) || known.has(name.toLowerCase()) || /duplicate|dup/i.test(name)) {
       return {

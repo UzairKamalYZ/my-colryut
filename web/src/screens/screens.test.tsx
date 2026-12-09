@@ -67,7 +67,7 @@ describe("screens (mock API)", () => {
     ]);
     const results = await screen.findByRole("list", { name: "Upload results" });
     expect(await within(results).findByText("Imported")).toBeInTheDocument();
-    expect(within(results).getByText("Rejected")).toBeInTheDocument();
+    expect(within(results).getByText("Failed")).toBeInTheDocument();
     expect(within(results).getByText("Already imported")).toBeInTheDocument();
   });
 

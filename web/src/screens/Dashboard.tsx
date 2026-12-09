@@ -50,7 +50,7 @@ function NextTripCard({ s }: { s: Summary }) {
             <p className="font-display text-3xl font-bold tabular">{eur(t.total_cents)}</p>
           </div>
         </div>
-        <Delta cents={s.diff_cents} points={s.diff_pct} label="vs this week" />
+        <Delta cents={s.diff_cents} points={s.diff_pct} label="vs last week" />
         <p className="mt-2 text-xs text-muted-foreground">{t.reason}</p>
       </CardContent>
     </Card>
@@ -80,10 +80,10 @@ function Comparisons({ s }: { s: Summary }) {
         Comparisons
       </h2>
       <Tile title="This week so far" value={eur(s.this_week_cents)}>
-        <Delta cents={s.diff_cents} points={s.diff_pct} label="next trip vs this" />
+        <Delta cents={s.diff_cents} points={s.diff_pct} label="next trip vs last" />
       </Tile>
       <Tile title="Last week" value={eur(s.last_week_cents)}>
-        <Delta cents={vsLast} points={lastPts} label="next trip vs this" />
+        <Delta cents={vsLast} points={lastPts} label="next trip vs last" />
       </Tile>
       <Tile title="Price effect" value={eurDelta(effect)}>
         <p className="mt-1 text-sm text-muted-foreground">

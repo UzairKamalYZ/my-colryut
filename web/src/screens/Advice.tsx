@@ -15,13 +15,17 @@ const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 /** Kind-specific facts from `detail`, when the server sends them. */
 function DetailLine({ a }: { a: Advice }) {
   const d = a.detail ?? {};
-  if (a.kind === "buy_now" && num(d.promo_price_cents) !== null) {
+  if (a.kind === "buy_now" && d.trigger === "promo") {
+    const before = num(d.price_14d_ago_cents);
+    const now = num(d.price_cents);
     return (
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <PromoPill label={str(d.promo_text) ?? "Promo"} />
-        <span className="tabular">
-          <s className="text-muted-foreground">{eur(num(d.regular_price_cents))}</s> {eur(num(d.promo_price_cents))}
-        </span>
+        {now !== null ? (
+          <span className="tabular">
+            {before !== null && before > now ? <s className="text-muted-foreground">{eur(before)}</s> : null} {eur(now)}
+          </span>
+        ) : null}
         {str(d.promo_end) ? <span className="text-muted-foreground">until {date(str(d.promo_end))}</span> : null}
         {d.ends_soon === true ? <span className="font-semibold text-promo">ends soon</span> : null}
       </p>
@@ -35,14 +39,12 @@ function DetailLine({ a }: { a: Advice }) {
       </p>
     );
   }
-  if (a.kind === "bulk" && d.variant && typeof d.variant === "object") {
-    const v = d.variant as Record<string, unknown>;
-    const c = (d.current ?? {}) as Record<string, unknown>;
-    const unit = str(v.unit) ?? "";
+  if (a.kind === "bulk" && num(d.unit_price_cents) !== null) {
+    const unit = str(d.unit) ?? "";
     return (
       <p className="text-sm tabular text-muted-foreground">
-        {str(v.name)} {eur(num(v.price_cents))} ({eur(num(v.unit_price_cents))}/{unit}) instead of{" "}
-        {eur(num(c.unit_price_cents))}/{unit}
+        {str(d.variant_name)} {eur(num(d.price_cents))} ({eur(num(d.unit_price_cents))}/{unit}) instead of{" "}
+        {eur(num(d.current_unit_price_cents))}/{unit}
         {num(d.days_to_use) !== null ? ` · used up in ~${num(d.days_to_use)} days` : ""}
       </p>
     );

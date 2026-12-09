@@ -114,10 +114,13 @@ export function UploadStatusPill({ status }: { status: string }) {
       return <StatusPill tone="neutral" icon={Info} label="Already imported" />;
     case "uploading":
       return <StatusPill tone="info" icon={Loader2} label="Uploading" spin />;
-    case "rejected":
-      return <StatusPill tone="danger" icon={XCircle} label="Rejected" />;
+    case "mismatch":
+      return <StatusPill tone="warning" icon={AlertTriangle} label="Imported, check it" srLabel="lines don't add up to the total" />;
+    case "failed":
+    case "error":
+      return <StatusPill tone="danger" icon={XCircle} label="Failed" />;
     default:
-      return <StatusPill tone="danger" icon={XCircle} label={status === "error" ? "Error" : status} />;
+      return <StatusPill tone="danger" icon={XCircle} label={status} />;
   }
 }
 

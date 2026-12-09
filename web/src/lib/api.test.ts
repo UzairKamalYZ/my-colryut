@@ -107,6 +107,6 @@ describe("mock layer", () => {
       new File(["%PDF"], "12042026.pdf", { type: "application/pdf" }),
       new File(["%PDF"], "12082026.pdf", { type: "application/pdf" }),
     ]);
-    expect(results.map((r) => r.status)).toEqual(["rejected", "duplicate", "imported"]);
+    expect(results.map((r) => r.status)).toEqual(["failed", "duplicate", "imported"]);
   });
 });

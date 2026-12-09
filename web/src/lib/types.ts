@@ -164,7 +164,7 @@ export interface ReceiptDetail {
   lines: ReceiptLine[];
 }
 
-export type UploadStatus = "imported" | "duplicate" | "rejected" | "error";
+export type UploadStatus = "imported" | "duplicate" | "mismatch" | "failed";
 
 export interface UploadResult {
   filename: string;
