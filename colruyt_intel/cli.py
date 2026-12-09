@@ -19,6 +19,7 @@ from pathlib import Path
 from colruyt_intel.catalog.mapping import map_products, sync_products_from_receipts
 from colruyt_intel.db.schema import connect, init_db
 from colruyt_intel.ingest.importer import ImportResult, import_file
+from colruyt_intel.ingest.ocr import IMAGE_SUFFIXES
 from colruyt_intel.ingest.pdf_text import NoTextLayer, extract_pages  # noqa: F401  (NoTextLayer re-exported)
 from colruyt_intel.ingest.summary import eur, format_summary  # noqa: F401  (eur re-exported)
 from colruyt_intel.learning import articles_of_receipts, learn
@@ -47,7 +48,8 @@ def _cmd_import(args: argparse.Namespace, settings: Settings) -> int:
     if not folder.is_dir():
         print(f"Not a folder: {folder}", file=sys.stderr)
         return 2
-    pdfs = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
+    pdfs = sorted(p for p in folder.iterdir()
+                  if p.is_file() and (p.suffix.lower() == ".pdf" or p.suffix.lower() in IMAGE_SUFFIXES))
     db_file = Path(args.db).expanduser() if args.db else settings.db_file
     # PDFs always live next to the DB they belong to, so a trial --db never touches the real data folder
     receipts_dir = db_file.parent / "receipts" if args.db else settings.receipts_dir

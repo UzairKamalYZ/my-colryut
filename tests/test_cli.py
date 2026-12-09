@@ -54,7 +54,9 @@ def test_cli_lists_failures_and_keeps_going(run, folder, monkeypatch):
     code, out = run("import", str(folder))
     assert code == 0
     assert "imported: 1" in out and "failed: 1" in out
-    assert "a.pdf: a.pdf: no text layer" in out
+    # no text layer → OCR is tried; the fake file can't be read (why depends on whether
+    # tesseract is installed on this machine), so it is listed as failed and the batch goes on
+    assert "FAILED a.pdf:" in out
 
 
 def test_cli_missing_dir_exits_2(run, tmp_path):

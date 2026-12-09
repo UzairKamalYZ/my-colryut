@@ -77,14 +77,14 @@ function UploadZone() {
           <div>
             <p className="font-semibold">Add receipts</p>
             <p className="text-sm text-muted-foreground">
-              <span className="hidden md:inline">Drop Colruyt PDF receipts here, or </span>pick one or more files.
+              <span className="hidden md:inline">Drop Colruyt receipts (PDF or photo) here, or </span>pick one or more files.
             </p>
           </div>
           <input
             ref={inputRef}
             id={inputId}
             type="file"
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             multiple
             className="sr-only"
             onChange={(e) => {
@@ -93,8 +93,12 @@ function UploadZone() {
             }}
           />
           <Button onClick={() => inputRef.current?.click()} disabled={upload.isPending}>
-            <Upload aria-hidden="true" /> Choose PDF files
+            <Upload aria-hidden="true" /> Choose PDFs or photos
           </Button>
+          <p className="max-w-md text-xs text-muted-foreground">
+            Photo tips: receipt flat on a dark surface, whole receipt in the picture, no flash. Photos take
+            about 15 seconds each to read.
+          </p>
         </div>
         {rows.length ? (
           <ul className="mt-4 divide-y divide-border" aria-live="polite" aria-label="Upload results">

@@ -96,8 +96,10 @@ function handleUpload(body: BodyInit | null | undefined): Response {
   const seen = new Set<string>();
   const results: UploadResult[] = files.map((file) => {
     const name = file.name;
-    if (!/\.pdf$/i.test(name) || (file.type && file.type !== "application/pdf")) {
-      return { filename: name, status: "failed", reason: "not a PDF", receipt_id: null };
+    const isPdf = /\.pdf$/i.test(name) && (!file.type || file.type === "application/pdf");
+    const isPhoto = /\.(jpe?g|png|webp)$/i.test(name);
+    if (!isPdf && !isPhoto) {
+      return { filename: name, status: "failed", reason: "not a PDF or photo (JPG/PNG/WebP)", receipt_id: null };
     }
     if (seen.has(name) || known.has(name.toLowerCase()) || /duplicate|dup/i.test(name)) {
       return {

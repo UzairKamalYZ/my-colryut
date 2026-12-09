@@ -17,6 +17,19 @@ router = APIRouter(prefix="/api/receipts")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
+def _file_kind(data: bytes) -> str | None:
+    """File suffix from the first bytes: PDFs and photos of paper receipts are accepted."""
+    if data.startswith(b"%PDF"):
+        return ".pdf"
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
 @router.get("")
 def list_receipts(conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
     rows = conn.execute(
@@ -56,7 +69,7 @@ def receipt_detail(receipt_id: int, conn: sqlite3.Connection = Depends(get_conn)
 @router.post("")
 def upload_receipts(request: Request, files: list[UploadFile],
                     conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
-    """Plain def: PDF parsing and relearning are blocking work, so FastAPI runs this in a worker thread."""
+    """Plain def: PDF parsing, OCR and relearning are blocking work, so FastAPI runs this in a worker thread."""
     settings = request.app.state.settings
     extractor = request.app.state.extractor
     results: list[dict] = []
@@ -69,13 +82,16 @@ def upload_receipts(request: Request, files: list[UploadFile],
                 results.append({"filename": name, "status": "failed", "reason": "file larger than 10 MB",
                                 "receipt_id": None})
                 continue
-            if not data.startswith(b"%PDF"):
-                results.append({"filename": name, "status": "failed", "reason": "not a PDF", "receipt_id": None})
+            suffix = _file_kind(data)
+            if suffix is None:
+                results.append({"filename": name, "status": "failed", "reason": "not a PDF or photo (JPG/PNG/WebP)",
+                                "receipt_id": None})
                 continue
-            path = Path(tmp) / f"{len(results)}.pdf"
+            path = Path(tmp) / f"{len(results)}{suffix}"
             path.write_bytes(data)
             try:
-                result = import_file(conn, path, settings.receipts_dir, extractor=extractor)
+                result = import_file(conn, path, settings.receipts_dir, extractor=extractor,
+                                     ocr_reader=request.app.state.ocr_reader)
             except Exception as exc:  # one bad file must not sink the batch
                 results.append({"filename": name, "status": "failed", "reason": f"error: {exc}", "receipt_id": None})
                 continue

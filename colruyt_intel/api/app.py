@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from colruyt_intel.api import routes_crawler, routes_insights, routes_mappings, routes_products, routes_receipts
 from colruyt_intel.db.schema import connect, init_db
+from colruyt_intel.ingest.importer import read_with_ocr
 from colruyt_intel.ingest.pdf_text import extract_pages
 from colruyt_intel.settings import ROOT, Settings
 
@@ -31,6 +32,7 @@ def create_app(
     crawler: Any | None = None,
     source_factory: Callable[[Settings], Any] | None = None,
     extractor: Callable[[Path], list[str]] = extract_pages,
+    ocr_reader: Callable[[Path, Any], Any] = read_with_ocr,
     web_dist: Path | None = None,
     today: Callable[[], date] | None = None,
 ) -> FastAPI:
@@ -45,6 +47,7 @@ def create_app(
     app.state.crawler = crawler
     app.state.source_factory = source_factory or _default_source_factory
     app.state.extractor = extractor
+    app.state.ocr_reader = ocr_reader
     app.state.today = today or (lambda: datetime.now(ZoneInfo(settings.timezone)).date())
 
     @app.middleware("http")

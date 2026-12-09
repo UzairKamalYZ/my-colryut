@@ -23,7 +23,7 @@ receipt PDFs ──► parser ──► receipts + lines ──► product maste
 | Dashboard | Next trip (date, type), predicted basket cost; next vs this week vs last week; what last week's basket would cost at today's prices |
 | Advice | Buy now (promo / promo ending / price drop), Delay (price just rose and you're not running out), Bulk (bigger pack is cheaper per unit and you'll use it in time) — each with reason, € saved, confidence |
 | Products | Every product you bought: cadence, run-out date, price history chart (receipts + nightly prices), change log |
-| Receipts | All receipts; drag-and-drop upload of new PDFs (multi-file) |
+| Receipts | All receipts; drag-and-drop upload of new PDFs or photos of paper receipts (multi-file) |
 | Review mappings | Products the app couldn't match to Colruyt's catalog with confidence — confirm, ignore or pick the right one |
 | Crawler status | Nightly runs, failures, blocks and backoff; "Run now" |
 
@@ -49,6 +49,24 @@ the receipts before it and predicted that trip.
 | Biggest miss | −€43 on 13/11 (a one-off €38 non-food stock-up) |
 
 Expect the estimate to be within about €10–15 on a normal week; one-off stock-ups are not predictable.
+
+## Photos and scanned receipts
+
+A receipt PDF from the Xtra app has text in it and is read exactly. A **photo** of a paper receipt
+(JPG/PNG/WebP, or a phone scan saved as PDF, which is only a picture inside a PDF) is read with
+**OCR** (`colruyt_intel/ingest/ocr.py` + `ocr_parser.py`, needs Tesseract with French and Dutch):
+
+1. The photo is cut to the paper, straightened, shadows are removed and it is enlarged.
+2. Tesseract reads 4 differently cleaned versions of it; each makes different mistakes.
+3. The readings of each line are voted on and must satisfy **qty × unit price = amount**
+   (weight × €/kg for weighed items). If no reading does, one-digit OCR mix-ups (3↔8, 1↔4, 5↔6…)
+   are tried.
+4. The lines must add up to **A PAYER**; if not, the unsure lines' other readings are tried.
+5. Article numbers already seen on earlier receipts win over a near miss, with their usual label;
+   a known store code gives the usual store name.
+
+When all checks pass the receipt is stored as `ok`; otherwise as `mismatch`, with the unsure
+lines listed. OCR receipts have `parser_version = 'ocr-1'`. Reading one photo takes about 15 s.
 
 ## The nightly job
 
@@ -77,7 +95,7 @@ make test
 
 | Command | What it does |
 |---|---|
-| `make import DIR=~/Downloads/colruyt` | Import every receipt PDF in a folder (idempotent; prints a summary) |
+| `make import DIR=~/Downloads/colruyt` | Import every receipt PDF/photo (JPG, PNG, WebP) in a folder (idempotent; prints a summary) |
 | `make map` | Match receipt article numbers to Colruyt's catalog (calls colruyt.be, 5–8 s apart) |
 | `make patterns` | Print the cadence table (`uv run python -m colruyt_intel.cli patterns --all` for every product) |
 | `make recompute` | Recompute trip types and all patterns |
@@ -116,7 +134,8 @@ See [deployment/README.md](deployment/README.md): native uv + `deploy.sh` loop u
 | Symptom | What to do |
 |---|---|
 | A receipt is flagged "mismatch" | Its lines don't add up to the total, or it has a line the parser didn't recognise. Open it in Receipts; the unknown lines are listed. Report the line so the parser can learn it. |
-| Upload says "failed: no text layer" | The PDF is a scan/photo. Download the receipt PDF from the Colruyt Xtra app instead. |
+| Photo receipt shows status "mismatch" | OCR could not make the lines add up to A PAYER. Open the receipt: the lines it was unsure about are listed. Retake the photo (flat, dark background, no flash) and upload again, or use the Xtra app PDF. |
+| Upload says "tesseract is not installed" | Install OCR on the server: `sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-nld`. |
 | Crawler status shows "blocked" | Colruyt refused requests. Nothing to do: the app waits and retries automatically. Predictions use receipt prices meanwhile. |
 | Products stay "pending" mapping | Mapping continues a few products per night until done. `make map` runs it now (it stops politely if blocked). |
 | Wrong product match | Review mappings → pick the right candidate, or ignore the product. Your choice is never overwritten. Until you confirm, an uncertain match (confidence < 0.8) is never used for prices — the receipt price is used instead. |
