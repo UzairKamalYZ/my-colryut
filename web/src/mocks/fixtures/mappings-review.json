@@ -1,0 +1,56 @@
+[
+ {
+  "product_id": 6,
+  "article_no": "300101",
+  "name": "Bananas (per kg)",
+  "status": "review",
+  "confidence": 0.62,
+  "technical_article_no": "7300101",
+  "catalog_name": "Bananas — loose"
+ },
+ {
+  "product_id": 10,
+  "article_no": "200451",
+  "name": "Pain gris tranché 800 g",
+  "status": "unmatched",
+  "confidence": null,
+  "technical_article_no": null,
+  "catalog_name": null
+ },
+ {
+  "product_id": 16,
+  "article_no": "310150",
+  "name": "Clementines (per kg)",
+  "status": "unmatched",
+  "confidence": null,
+  "technical_article_no": null,
+  "catalog_name": null
+ },
+ {
+  "product_id": 53,
+  "article_no": "640150",
+  "name": "Lotus Biscoff 250 g",
+  "status": "review",
+  "confidence": 0.71,
+  "technical_article_no": "7640150",
+  "catalog_name": "Lotus Biscoff 250 g"
+ },
+ {
+  "product_id": 54,
+  "article_no": "990010",
+  "name": "Christmas log cake 6 pers.",
+  "status": "unmatched",
+  "confidence": null,
+  "technical_article_no": null,
+  "catalog_name": null
+ },
+ {
+  "product_id": 55,
+  "article_no": "830220",
+  "name": "Chaudfontaine sparkling 6×1.5 L",
+  "status": "review",
+  "confidence": 0.55,
+  "technical_article_no": "7830220",
+  "catalog_name": "Chaudfontaine sparkling 6×1.5 L"
+ }
+]

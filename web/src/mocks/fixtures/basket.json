@@ -1,0 +1,402 @@
+{
+ "next_trip": {
+  "date": "2026-12-11",
+  "trip_type": "big_weekly",
+  "reason": "You shop on Fridays (8 of the last 8 big trips)",
+  "item_count": 39,
+  "total_cents": 10419
+ },
+ "items": [
+  {
+   "product_id": 1,
+   "name": "Boni Greek-style yoghurt 1 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 319,
+   "cost_cents": 319,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 2,
+   "name": "Danone Activia natural 4×125 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 279,
+   "cost_cents": 279,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 3,
+   "name": "Cucumber",
+   "qty": 2,
+   "unit": "pc",
+   "unit_price_cents": 89,
+   "cost_cents": 178,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 07/12, runs out 13/12"
+  },
+  {
+   "product_id": 4,
+   "name": "Galbani mozzarella 125 g",
+   "qty": 2,
+   "unit": "pc",
+   "unit_price_cents": 139,
+   "cost_cents": 278,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 5,
+   "name": "Boni free-range eggs ×12",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 409,
+   "cost_cents": 409,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 6,
+   "name": "Bananas (per kg)",
+   "qty": 1.4,
+   "unit": "kg",
+   "unit_price_cents": 199,
+   "cost_cents": 279,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 07/12, runs out 13/12"
+  },
+  {
+   "product_id": 7,
+   "name": "Boni semi-skimmed milk 1 L",
+   "qty": 12,
+   "unit": "pc",
+   "unit_price_cents": 99,
+   "cost_cents": 1188,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 11/12"
+  },
+  {
+   "product_id": 8,
+   "name": "Lay's Paprika crisps 250 g",
+   "qty": 2,
+   "unit": "pc",
+   "unit_price_cents": 315,
+   "cost_cents": 630,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 9,
+   "name": "St Michel madeleines 250 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 329,
+   "cost_cents": 329,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 10,
+   "name": "Pain gris tranché 800 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 219,
+   "cost_cents": 219,
+   "price_source": "receipt",
+   "reason": "weekly, last bought 07/12, runs out 14/12"
+  },
+  {
+   "product_id": 11,
+   "name": "Cherry tomatoes 250 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 179,
+   "cost_cents": 179,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 12,
+   "name": "Carrots 1 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 129,
+   "cost_cents": 129,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 13,
+   "name": "Yellow onions 1 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 149,
+   "cost_cents": 149,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 11/12"
+  },
+  {
+   "product_id": 15,
+   "name": "Jonagold apples 1.5 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 299,
+   "cost_cents": 299,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 16,
+   "name": "Clementines (per kg)",
+   "qty": 1.2,
+   "unit": "kg",
+   "unit_price_cents": 249,
+   "cost_cents": 299,
+   "price_source": "receipt",
+   "reason": "weekly, last bought 27/11, runs out 04/12"
+  },
+  {
+   "product_id": 17,
+   "name": "Broccoli",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 159,
+   "cost_cents": 159,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 18,
+   "name": "Butterhead lettuce",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 129,
+   "cost_cents": 129,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 21,
+   "name": "Herta cooked ham 150 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 239,
+   "cost_cents": 239,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 22,
+   "name": "Boni Gouda young slices 300 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 349,
+   "cost_cents": 349,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 23,
+   "name": "Président butter 250 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 299,
+   "cost_cents": 299,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 25,
+   "name": "Douwe Egberts coffee beans 500 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 679,
+   "cost_cents": 679,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 11/12"
+  },
+  {
+   "product_id": 28,
+   "name": "Mutti passata 700 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 189,
+   "cost_cents": 189,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 30,
+   "name": "Kellogg's Special K 375 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 389,
+   "cost_cents": 389,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 10/12"
+  },
+  {
+   "product_id": 35,
+   "name": "Peppers tricolour ×3",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 249,
+   "cost_cents": 249,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 27/11, runs out 05/12"
+  },
+  {
+   "product_id": 36,
+   "name": "Button mushrooms 250 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 159,
+   "cost_cents": 159,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 38,
+   "name": "Boni frozen spinach 1 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 219,
+   "cost_cents": 219,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 12/12"
+  },
+  {
+   "product_id": 39,
+   "name": "Croissants ×6",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 249,
+   "cost_cents": 249,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 07/12, runs out 13/12"
+  },
+  {
+   "product_id": 41,
+   "name": "Lemons ×3",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 149,
+   "cost_cents": 149,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 42,
+   "name": "Garlic ×3",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 99,
+   "cost_cents": 99,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 43,
+   "name": "Flat-leaf parsley",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 99,
+   "cost_cents": 99,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 44,
+   "name": "Boni cream cheese 200 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 169,
+   "cost_cents": 169,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 45,
+   "name": "Kiwis ×6",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 199,
+   "cost_cents": 199,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 46,
+   "name": "Boni tortilla wraps ×8",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 179,
+   "cost_cents": 179,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 47,
+   "name": "Boni hummus 200 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 189,
+   "cost_cents": 189,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 12/12"
+  },
+  {
+   "product_id": 48,
+   "name": "Courgette",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 99,
+   "cost_cents": 99,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 27/11, runs out 03/12"
+  },
+  {
+   "product_id": 49,
+   "name": "Boni wholewheat crackers 250 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 149,
+   "cost_cents": 149,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  },
+  {
+   "product_id": 50,
+   "name": "Boni frozen peas 1 kg",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 199,
+   "cost_cents": 199,
+   "price_source": "crawl",
+   "reason": "biweekly, last bought 27/11, runs out 12/12"
+  },
+  {
+   "product_id": 51,
+   "name": "Avocados ×2",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 199,
+   "cost_cents": 199,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 10/12"
+  },
+  {
+   "product_id": 52,
+   "name": "Boni grated Emmental 200 g",
+   "qty": 1,
+   "unit": "pc",
+   "unit_price_cents": 219,
+   "cost_cents": 219,
+   "price_source": "crawl",
+   "reason": "weekly, last bought 04/12, runs out 11/12"
+  }
+ ],
+ "total_cents": 10419
+}

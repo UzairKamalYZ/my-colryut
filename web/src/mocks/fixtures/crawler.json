@@ -1,0 +1,142 @@
+{
+ "runs": [
+  {
+   "id": 40,
+   "started_at": "2026-12-08T02:00:00+00:00",
+   "finished_at": "2026-12-08T02:03:41+00:00",
+   "status": "stopped",
+   "trigger": "schedule",
+   "products_ok": 18,
+   "products_failed": 0,
+   "blocked": true,
+   "error": "HTTP 456 from apip.colruyt.be (bot protection); backing off 60 min"
+  },
+  {
+   "id": 39,
+   "started_at": "2026-12-07T02:00:01+00:00",
+   "finished_at": "2026-12-07T02:02:11+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 38,
+   "started_at": "2026-12-06T02:00:02+00:00",
+   "finished_at": "2026-12-06T02:02:12+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 37,
+   "started_at": "2026-12-05T02:00:03+00:00",
+   "finished_at": "2026-12-05T02:02:13+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 36,
+   "started_at": "2026-12-04T02:00:04+00:00",
+   "finished_at": "2026-12-04T02:02:14+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 36,
+   "products_failed": 2,
+   "blocked": false,
+   "error": "2 products not found (discontinued?)"
+  },
+  {
+   "id": 35,
+   "started_at": "2026-12-03T02:00:05+00:00",
+   "finished_at": "2026-12-03T02:02:15+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 34,
+   "started_at": "2026-12-02T02:00:06+00:00",
+   "finished_at": "2026-12-02T02:02:16+00:00",
+   "status": "ok",
+   "trigger": "manual",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 33,
+   "started_at": "2026-12-01T02:00:07+00:00",
+   "finished_at": "2026-12-01T02:02:17+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 32,
+   "started_at": "2026-11-30T02:00:08+00:00",
+   "finished_at": "2026-11-30T02:02:18+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 31,
+   "started_at": "2026-11-29T02:00:09+00:00",
+   "finished_at": "2026-11-29T02:02:19+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 30,
+   "started_at": "2026-11-28T02:00:00+00:00",
+   "finished_at": "2026-11-28T02:02:20+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  },
+  {
+   "id": 29,
+   "started_at": "2026-11-27T02:00:01+00:00",
+   "finished_at": "2026-11-27T02:02:21+00:00",
+   "status": "ok",
+   "trigger": "schedule",
+   "products_ok": 38,
+   "products_failed": 0,
+   "blocked": false,
+   "error": null
+  }
+ ],
+ "backoff": {
+  "blocked_until": "2026-12-08T03:03:41+00:00",
+  "level": 1
+ },
+ "next_run_at": "2026-12-09T02:00:00+00:00",
+ "run_now_pending": false
+}
