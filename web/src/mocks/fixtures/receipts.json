@@ -1,0 +1,254 @@
+[
+ {
+  "id": 28,
+  "purchased_at": "2026-12-07T12:17:00",
+  "store_name": "Colruyt Kraainem",
+  "paid_cents": 1626,
+  "lines": 6,
+  "status": "ok",
+  "trip_type": "top_up"
+ },
+ {
+  "id": 27,
+  "purchased_at": "2026-12-04T17:46:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 14059,
+  "lines": 40,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 26,
+  "purchased_at": "2026-11-27T17:45:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 10423,
+  "lines": 35,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 25,
+  "purchased_at": "2026-11-20T17:44:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11878,
+  "lines": 39,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 24,
+  "purchased_at": "2026-11-13T17:43:00",
+  "store_name": "Colruyt Roodebeek",
+  "paid_cents": 9380,
+  "lines": 36,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 23,
+  "purchased_at": "2026-11-06T17:42:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11928,
+  "lines": 36,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 22,
+  "purchased_at": "2026-11-03T12:11:00",
+  "store_name": "Colruyt Kraainem",
+  "paid_cents": 1114,
+  "lines": 4,
+  "status": "ok",
+  "trip_type": "top_up"
+ },
+ {
+  "id": 21,
+  "purchased_at": "2026-10-30T17:40:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 10869,
+  "lines": 37,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 20,
+  "purchased_at": "2026-10-23T17:49:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11764,
+  "lines": 40,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 19,
+  "purchased_at": "2026-10-16T17:48:00",
+  "store_name": "Colruyt Roodebeek",
+  "paid_cents": 8444,
+  "lines": 32,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 18,
+  "purchased_at": "2026-10-09T17:47:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 13809,
+  "lines": 43,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 17,
+  "purchased_at": "2026-10-02T17:46:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 9897,
+  "lines": 34,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 16,
+  "purchased_at": "2026-09-29T12:15:00",
+  "store_name": "Colruyt Kraainem",
+  "paid_cents": 1125,
+  "lines": 4,
+  "status": "ok",
+  "trip_type": "top_up"
+ },
+ {
+  "id": 15,
+  "purchased_at": "2026-09-25T17:44:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11962,
+  "lines": 41,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 14,
+  "purchased_at": "2026-09-18T17:43:00",
+  "store_name": "Colruyt Roodebeek",
+  "paid_cents": 10106,
+  "lines": 38,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 13,
+  "purchased_at": "2026-09-11T17:42:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 13230,
+  "lines": 40,
+  "status": "mismatch",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 12,
+  "purchased_at": "2026-09-04T17:41:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11308,
+  "lines": 38,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 11,
+  "purchased_at": "2026-08-28T17:40:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11573,
+  "lines": 38,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 10,
+  "purchased_at": "2026-08-21T17:49:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 10324,
+  "lines": 38,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 9,
+  "purchased_at": "2026-08-18T12:18:00",
+  "store_name": "Colruyt Evere",
+  "paid_cents": 1187,
+  "lines": 4,
+  "status": "ok",
+  "trip_type": "top_up"
+ },
+ {
+  "id": 8,
+  "purchased_at": "2026-08-14T17:47:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 13069,
+  "lines": 40,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 7,
+  "purchased_at": "2026-07-17T17:46:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 13196,
+  "lines": 40,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 6,
+  "purchased_at": "2026-07-10T17:45:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 9364,
+  "lines": 32,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 5,
+  "purchased_at": "2026-07-03T17:44:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 10088,
+  "lines": 35,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 4,
+  "purchased_at": "2026-06-26T17:43:00",
+  "store_name": "Colruyt Roodebeek",
+  "paid_cents": 9131,
+  "lines": 36,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 3,
+  "purchased_at": "2026-06-23T12:12:00",
+  "store_name": "Colruyt Evere",
+  "paid_cents": 1606,
+  "lines": 6,
+  "status": "ok",
+  "trip_type": "top_up"
+ },
+ {
+  "id": 2,
+  "purchased_at": "2026-06-19T17:41:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 9284,
+  "lines": 35,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ },
+ {
+  "id": 1,
+  "purchased_at": "2026-06-12T17:40:00",
+  "store_name": "Colruyt Woluwe-St-Pierre",
+  "paid_cents": 11018,
+  "lines": 37,
+  "status": "ok",
+  "trip_type": "big_weekly"
+ }
+]

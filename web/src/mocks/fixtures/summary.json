@@ -1,0 +1,25 @@
+{
+ "next_trip": {
+  "date": "2026-12-11",
+  "trip_type": "big_weekly",
+  "reason": "You shop on Fridays (8 of the last 8 big trips)",
+  "item_count": 39,
+  "total_cents": 10419
+ },
+ "this_week_cents": 1626,
+ "last_week_cents": 14059,
+ "diff_cents": 8793,
+ "diff_pct": 540.8,
+ "price_effect_cents": 140,
+ "advice_counts": {
+  "buy_now": 3,
+  "delay": 2,
+  "bulk": 1
+ },
+ "last_crawl": {
+  "started_at": "2026-12-08T02:00:00+00:00",
+  "finished_at": "2026-12-08T02:03:41+00:00",
+  "status": "stopped"
+ },
+ "prices_from": "mixed"
+}

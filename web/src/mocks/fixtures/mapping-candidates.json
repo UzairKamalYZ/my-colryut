@@ -1,0 +1,122 @@
+{
+ "6": [
+  {
+   "technical_article_no": "7300101",
+   "name": "Bananas",
+   "content": "per kg",
+   "price_cents": 199
+  },
+  {
+   "technical_article_no": "7300214",
+   "name": "Boni bananas",
+   "content": "per kg",
+   "price_cents": 169
+  },
+  {
+   "technical_article_no": "7300372",
+   "name": "Bananas bio",
+   "content": "per kg",
+   "price_cents": 259
+  }
+ ],
+ "10": [
+  {
+   "technical_article_no": "7200451",
+   "name": "Pain gris tranché",
+   "content": "800 g",
+   "price_cents": 219
+  },
+  {
+   "technical_article_no": "7200564",
+   "name": "Boni pain gris tranché",
+   "content": "800 g",
+   "price_cents": 186
+  },
+  {
+   "technical_article_no": "7200722",
+   "name": "Pain gris tranché bio",
+   "content": "800 g",
+   "price_cents": 285
+  }
+ ],
+ "16": [
+  {
+   "technical_article_no": "7310150",
+   "name": "Clementines",
+   "content": "per kg",
+   "price_cents": 249
+  },
+  {
+   "technical_article_no": "7310263",
+   "name": "Boni clementines",
+   "content": "per kg",
+   "price_cents": 212
+  },
+  {
+   "technical_article_no": "7310421",
+   "name": "Clementines bio",
+   "content": "per kg",
+   "price_cents": 324
+  }
+ ],
+ "53": [
+  {
+   "technical_article_no": "7640150",
+   "name": "Lotus Biscoff",
+   "content": "250 g",
+   "price_cents": 199
+  },
+  {
+   "technical_article_no": "7640263",
+   "name": "Boni lotus biscoff",
+   "content": "250 g",
+   "price_cents": 169
+  },
+  {
+   "technical_article_no": "7640421",
+   "name": "Lotus Biscoff bio",
+   "content": "250 g",
+   "price_cents": 259
+  }
+ ],
+ "54": [
+  {
+   "technical_article_no": "7990010",
+   "name": "Christmas log cake",
+   "content": "1 pc",
+   "price_cents": 1299
+  },
+  {
+   "technical_article_no": "7990123",
+   "name": "Boni christmas log cake",
+   "content": "1 pc",
+   "price_cents": 1104
+  },
+  {
+   "technical_article_no": "7990281",
+   "name": "Christmas log cake bio",
+   "content": "1 pc",
+   "price_cents": 1689
+  }
+ ],
+ "55": [
+  {
+   "technical_article_no": "7830220",
+   "name": "Chaudfontaine sparkling",
+   "content": "6 x 1.5 L",
+   "price_cents": 439
+  },
+  {
+   "technical_article_no": "7830333",
+   "name": "Boni chaudfontaine sparkling",
+   "content": "6 x 1.5 L",
+   "price_cents": 373
+  },
+  {
+   "technical_article_no": "7830491",
+   "name": "Chaudfontaine sparkling bio",
+   "content": "6 x 1.5 L",
+   "price_cents": 571
+  }
+ ]
+}

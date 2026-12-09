@@ -1,0 +1,194 @@
+/*
+ * Tokens copied from kamtech-solutions `src/styles.css` ("Indigo Edge"), with the
+ * primary/brand colour set to #615fff (light) / #7b84ff (dark) to match the other
+ * home-server apps (my-stats). Status colours (success / warning / danger) come from
+ * my-stats and are always paired with an icon and a text label in the UI.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@import "@fontsource/sora/500.css";
+@import "@fontsource/sora/600.css";
+@import "@fontsource/sora/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-promo: var(--promo);
+
+  --shadow-elegant: 0 1px 2px oklch(0.257 0.09 281 / 0.05), 0 8px 24px -12px oklch(0.257 0.09 281 / 0.18);
+  --shadow-lift: 0 24px 48px -16px oklch(0.585 0.233 277 / 0.22), 0 4px 12px -4px oklch(0.585 0.233 277 / 0.1);
+  --shadow-glow: 0 24px 60px -20px oklch(0.585 0.233 277 / 0.45);
+}
+
+:root {
+  --radius: 0.5rem;
+  color-scheme: light;
+
+  /* Indigo Edge palette */
+  --background: oklch(0.988 0.002 286);
+  --foreground: oklch(0.257 0.09 281);
+  --surface: oklch(0.962 0.018 272);
+  --surface-foreground: oklch(0.3 0.07 278);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.257 0.09 281);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.257 0.09 281);
+
+  --primary: #615fff;
+  --primary-foreground: #fbfbfc;
+  --brand: #615fff;
+  --brand-foreground: #fbfbfc;
+  --brand-soft: oklch(0.93 0.034 272);
+
+  --secondary: oklch(0.962 0.018 272);
+  --secondary-foreground: oklch(0.3 0.07 278);
+  --muted: oklch(0.962 0.018 272);
+  --muted-foreground: oklch(0.47 0.06 277);
+  --accent: oklch(0.95 0.03 274);
+  --accent-foreground: oklch(0.35 0.12 277);
+
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.92 0.025 276);
+  --input: oklch(0.88 0.03 276);
+  --ring: #615fff;
+
+  /* Status colours, >= 4.5:1 on card (from my-stats) */
+  --success: #15803d;
+  --warning: #a35a00;
+  --danger: #d0222b;
+  --promo: #c2410c;
+
+  /* Chart series (validated with the dataviz palette checker, light surface #fff) */
+  --chart-shelf: #615fff;
+  --chart-paid: #0d9488;
+  --chart-promo: #c2410c;
+  --chart-grid: #e0e4f6;
+  --chart-axis: #5a6086;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.17 0.05 280);
+  --foreground: oklch(0.96 0.012 275);
+  --surface: oklch(0.22 0.06 280);
+  --surface-foreground: oklch(0.96 0.012 275);
+  --card: oklch(0.21 0.06 280);
+  --card-foreground: oklch(0.96 0.012 275);
+  --popover: oklch(0.21 0.06 280);
+  --popover-foreground: oklch(0.96 0.012 275);
+  --primary: #7b84ff;
+  --primary-foreground: #0f0f2b;
+  --brand: #7b84ff;
+  --brand-foreground: #0f0f2b;
+  --brand-soft: oklch(0.3 0.08 277);
+  --secondary: oklch(0.28 0.06 280);
+  --secondary-foreground: oklch(0.96 0.012 275);
+  --muted: oklch(0.28 0.06 280);
+  --muted-foreground: oklch(0.76 0.04 276);
+  --accent: oklch(0.3 0.07 277);
+  --accent-foreground: oklch(0.96 0.012 275);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.15 0.02 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: #7b84ff;
+
+  --success: #4ade80;
+  --warning: #f5b04a;
+  --danger: #f87171;
+  --promo: #fb923c;
+
+  /* Chart series, dark steps validated against the dark card surface */
+  --chart-shelf: #7b84ff;
+  --chart-paid: #2bb5a3;
+  --chart-promo: #e8742a;
+  --chart-grid: rgb(255 255 255 / 0.08);
+  --chart-axis: #9da3be;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  max-width: 1200px;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

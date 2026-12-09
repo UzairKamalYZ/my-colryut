@@ -1,0 +1,99 @@
+[
+ {
+  "kind": "buy_now",
+  "product_id": 34,
+  "name": "L'Oréal Excellence 6.3 light golden brown",
+  "reason": "Promo −50% (€ 12,99 → € 6,49) until 15/12; you buy it about once a month.",
+  "saving_cents": 650,
+  "confidence": "medium",
+  "detail": {
+   "promo_text": "−50%",
+   "regular_price_cents": 1299,
+   "promo_price_cents": 649,
+   "promo_end": "2026-12-15",
+   "ends_soon": true
+  }
+ },
+ {
+  "kind": "buy_now",
+  "product_id": 25,
+  "name": "Douwe Egberts coffee beans 500 g",
+  "reason": "Promo (€ 8,49 → € 6,79) until 13/12, ends before the trip after next.",
+  "saving_cents": 170,
+  "confidence": "high",
+  "detail": {
+   "promo_text": "Xtra promo",
+   "regular_price_cents": 849,
+   "promo_price_cents": 679,
+   "promo_end": "2026-12-13",
+   "ends_soon": true
+  }
+ },
+ {
+  "kind": "buy_now",
+  "product_id": 32,
+  "name": "Dash Pods All-in-1 ×40",
+  "reason": "Price dropped 9.1% in the last 14 days (€ 21,99 → € 19,99).",
+  "saving_cents": 200,
+  "confidence": "medium",
+  "detail": {
+   "price_cents": 1999,
+   "price_14d_ago_cents": 2199,
+   "change_pct": -9.1
+  }
+ },
+ {
+  "kind": "delay",
+  "product_id": 8,
+  "name": "Lay's Paprika crisps 250 g",
+  "reason": "Price rose 12.9% since 01/12 (€ 2,79 → € 3,15); you still have some until 13/12.",
+  "saving_cents": 72,
+  "confidence": "high",
+  "detail": {
+   "price_cents": 315,
+   "price_14d_ago_cents": 279,
+   "change_pct": 12.9,
+   "runs_out_on": "2026-12-13"
+  }
+ },
+ {
+  "kind": "delay",
+  "product_id": 29,
+  "name": "Nutella 750 g",
+  "reason": "Price rose 7.7% since 26/11 (€ 6,49 → € 6,99); the jar lasts until 19/12.",
+  "saving_cents": 50,
+  "confidence": "medium",
+  "detail": {
+   "price_cents": 699,
+   "price_14d_ago_cents": 649,
+   "change_pct": 7.7,
+   "runs_out_on": "2026-12-19"
+  }
+ },
+ {
+  "kind": "bulk",
+  "product_id": 31,
+  "name": "Boni sunflower oil 2 L",
+  "reason": "The 5 L bottle is € 2,40/L instead of € 2,75/L; at your pace you use 5 L in about 70 days.",
+  "saving_cents": 175,
+  "confidence": "medium",
+  "detail": {
+   "current": {
+    "name": "Boni sunflower oil 2 L",
+    "content": "2 L",
+    "price_cents": 549,
+    "unit_price_cents": 275,
+    "unit": "L"
+   },
+   "variant": {
+    "technical_article_no": "7620455",
+    "name": "Boni sunflower oil 5 L",
+    "content": "5 L",
+    "price_cents": 1199,
+    "unit_price_cents": 240,
+    "unit": "L"
+   },
+   "days_to_use": 70
+  }
+ }
+]
