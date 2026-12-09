@@ -119,4 +119,5 @@ See [deployment/README.md](deployment/README.md): native uv + `deploy.sh` loop u
 | Upload says "failed: no text layer" | The PDF is a scan/photo. Download the receipt PDF from the Colruyt Xtra app instead. |
 | Crawler status shows "blocked" | Colruyt refused requests. Nothing to do: the app waits and retries automatically. Predictions use receipt prices meanwhile. |
 | Products stay "pending" mapping | Mapping continues a few products per night until done. `make map` runs it now (it stops politely if blocked). |
-| Wrong product match | Review mappings → pick the right candidate, or ignore the product. Your choice is never overwritten. |
+| Wrong product match | Review mappings → pick the right candidate, or ignore the product. Your choice is never overwritten. Until you confirm, an uncertain match (confidence < 0.8) is never used for prices — the receipt price is used instead. |
+| Crawler status shows "N of M products not returned" | Colruyt didn't return those products for your store (out of range, or the match is wrong). They use receipt prices; check them in Review mappings. |
