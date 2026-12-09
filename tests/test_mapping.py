@@ -283,3 +283,9 @@ def test_refresh_treats_frozen_category_as_frozen(conn):
         conn.execute("update products set category='Surgelés', is_perishable=1, is_frozen=null")
     refresh_perishable(conn)
     assert (product(conn, 12345)["is_perishable"], product(conn, 12345)["is_frozen"]) == (0, 1)
+
+
+def test_mapping_stores_the_catalog_name(conn):
+    seed(conn, (26168, "yaourt"))
+    map_products(conn, FakeSource(batch=[YOGHURT]), now=NOW)
+    assert product(conn, 26168)["catalog_name"] == YOGHURT["LongName"]

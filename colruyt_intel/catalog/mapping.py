@@ -216,7 +216,7 @@ def _store(conn: sqlite3.Connection, article_no: int, product: dict[str, Any], c
     with conn:
         conn.execute(
             """update products set technical_article_no = ?, content = ?, measurement_unit = ?,
-               category = ?, is_perishable = ?, is_frozen = ?, image_url = ?, mapping_confidence = ?
+               category = ?, is_perishable = ?, is_frozen = ?, image_url = ?, catalog_name = ?, mapping_confidence = ?
                where article_no = ? and mapping_status = 'auto'""",
             (
                 str(product["technicalArticleNumber"]),
@@ -226,6 +226,7 @@ def _store(conn: sqlite3.Connection, article_no: int, product: dict[str, Any], c
                 int(is_perishable(product)),
                 int(_flag(product, "IsFrozenArticle", "isFrozenArticle")),
                 product.get("thumbNail") or product.get("fullImage"),
+                product.get("LongName") or product.get("name"),
                 confidence,
                 article_no,
             ),

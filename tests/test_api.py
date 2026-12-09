@@ -229,3 +229,13 @@ def test_candidates_respect_and_record_the_backoff(settings, tmp_path, client):
     conn.close()
     assert c.get(f"/api/mappings/{pid}/candidates").status_code == 503
     assert BlockingCatalog.calls == 1                            # second request made no call
+
+
+def test_review_shows_the_suggested_catalog_name(client, settings):
+    conn = connect(settings.db_file)
+    with conn:
+        conn.execute("""update products set technical_article_no = '555', mapping_confidence = 0.4,
+                        catalog_name = 'EVERYDAY Lait demi-écrémé 1L' where article_no = 17691""")
+    conn.close()
+    item = next(i for i in client.get("/api/mappings/review").json() if i["article_no"] == 17691)
+    assert (item["status"], item["catalog_name"]) == ("review", "EVERYDAY Lait demi-écrémé 1L")

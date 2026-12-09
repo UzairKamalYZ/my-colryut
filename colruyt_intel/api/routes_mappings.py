@@ -27,6 +27,7 @@ class MappingAction(BaseModel):
 def review(conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
     rows = conn.execute(
         """select p.id, p.article_no, p.name, p.mapping_status, p.mapping_confidence, p.technical_article_no,
+                  p.catalog_name,
                   (select count(distinct receipt_id) from receipt_lines l where l.article_no = p.article_no) as trips
            from products p
            where p.mapping_status = 'unmatched'
@@ -36,6 +37,7 @@ def review(conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
         "product_id": r["id"], "article_no": r["article_no"], "name": r["name"], "trips": r["trips"],
         "status": "unmatched" if r["mapping_status"] == "unmatched" else "review",
         "confidence": r["mapping_confidence"], "technical_article_no": r["technical_article_no"],
+        "catalog_name": r["catalog_name"],
     } for r in rows]
 
 
@@ -85,6 +87,8 @@ def set_mapping(product_id: int, body: MappingAction, conn: sqlite3.Connection =
                 raise HTTPException(422, "technical_article_no is required for action 'set'")
             conn.execute(
                 """update products set technical_article_no = ?, mapping_status = 'confirmed', mapping_confidence = 1.0,
-                   confirmed_at = ?, content = coalesce(?, content) where id = ?""",
-                (body.technical_article_no, now, body.content, product_id))
+                   confirmed_at = ?, content = ?, catalog_name = ?, category = null, is_perishable = null,
+                   is_frozen = null, image_url = null where id = ?""",
+                (body.technical_article_no, now, body.content, body.name, product_id))
+            conn.execute("delete from product_variants where product_id = ?", (product_id,))
     return {"ok": True}

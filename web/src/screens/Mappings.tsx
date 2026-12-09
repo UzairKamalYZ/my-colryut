@@ -69,7 +69,7 @@ function CandidatesDialog({ item, open, onOpenChange }: { item: MappingReviewIte
                   variant="outline"
                   disabled={pending}
                   onClick={() =>
-                    run({ action: "set", technical_article_no: c.technical_article_no }, `${item.name} mapped to ${c.name}`)
+                    run({ action: "set", technical_article_no: c.technical_article_no, name: c.name, content: c.content }, `${item.name} mapped to ${c.name}`)
                   }
                   aria-label={`Use ${c.name}`}
                 >

@@ -193,7 +193,7 @@ export interface MappingCandidate {
 export type MappingAction =
   | { action: "confirm" }
   | { action: "ignore" }
-  | { action: "set"; technical_article_no: string };
+  | { action: "set"; technical_article_no: string; name?: string | null; content?: string | null };
 
 export interface CrawlRun {
   id: number;
