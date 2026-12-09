@@ -58,16 +58,17 @@ def test_backfill_skips_products_that_already_have_info(conn):
     assert src.fetch_calls == []
 
 
-def test_nightly_maps_some_pending_products_then_crawls(conn, tmp_path):
+def test_nightly_crawls_first_then_maps_pending_products(conn, tmp_path):
     add_product(conn, 222, "pending one")          # not mapped yet
     add_product(conn, 111, tech="111")
     src = Source([raw("111"), raw("222")])
     report = nightly_job(conn, src, place_id=474, now=NOW, trigger="schedule", map_limit=5,
                          backup_dir=tmp_path / "backups")
     assert report.status == "ok"
+    assert src.fetch_calls[0] == ["111"]           # prices first: only what was mapped before tonight
     assert conn.execute("select technical_article_no from products where article_no = 222").fetchone()[0] == "222"
     snaps = {r[0] for r in conn.execute("select technical_article_no from price_snapshots")}
-    assert snaps == {"111", "222"}
+    assert snaps == {"111"}                        # the newly mapped one gets its price tomorrow
 
 
 def test_nightly_writes_a_dated_backup(conn, tmp_path):
@@ -77,14 +78,14 @@ def test_nightly_writes_a_dated_backup(conn, tmp_path):
     assert [p.name for p in (tmp_path / "backups").iterdir()] == ["colruyt-2026-12-09.db"]
 
 
-def test_blocked_mapping_means_no_crawl_calls(conn, tmp_path):
+def test_a_block_during_mapping_keeps_tonights_prices(conn, tmp_path):
+    add_product(conn, 111, tech="111")
     add_product(conn, 222, "pending one")
-    src = Source([raw("222")], block_search=True)
-    src.products = {}   # batch finds nothing, so mapping falls back to search, which is blocked
-    report = nightly_job(conn, src, place_id=474, now=NOW, trigger="schedule",
-                         backup_dir=tmp_path / "b")
-    assert report.status == "stopped"
-    assert len(src.fetch_calls) == 1  # only the mapping batch call; the crawl saw the backoff
+    src = Source([raw("111")], block_search=True)  # 222 is not in the batch, so mapping searches and is blocked
+    report = nightly_job(conn, src, place_id=474, now=NOW, trigger="schedule", backup_dir=tmp_path / "b")
+    assert report.status == "ok"
+    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == 1
+    assert conn.execute("select blocked_until from source_backoff").fetchone()[0] is not None
 
 
 def test_backoff_from_an_earlier_night_skips_everything(conn, tmp_path):

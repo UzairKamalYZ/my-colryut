@@ -1,4 +1,4 @@
-"""The nightly job: finish a few pending mappings, fill missing product info, crawl prices, back up the DB.
+"""The nightly job: crawl prices, then finish a few pending mappings and fill missing product info, back up the DB.
 
 All Colruyt calls share one backoff: once anything is blocked, the rest of the night makes no calls
 (the crawl then records a 'stopped' run, which my-stats shows).
@@ -76,10 +76,14 @@ def backup_db(conn: sqlite3.Connection, backup_dir: Path, *, today: str, keep: i
 def nightly_job(conn: sqlite3.Connection, source, *, place_id: int, now: datetime, trigger: str,
                 backup_dir: Path, map_limit: int = MAP_PER_NIGHT,
                 snapshot_days: int = 21, tz: str = "Europe/Brussels") -> CrawlReport:
+    # Prices first: Colruyt blocks after roughly 50 calls an hour, and tonight's prices matter most.
+    report = run_crawl(conn, source, place_id=place_id, now=now, trigger=trigger,
+                       snapshot_days=snapshot_days, tz=tz)
+    # Then use what is left of the budget: finish pending mappings (priced from tomorrow), fill product info.
     if not _blocked(conn, source, now):
-        report = map_products(conn, source, now=now, clock=_utcnow, limit=map_limit)
-        if report.mapped_exact or report.mapped_search or report.unmatched:
-            log.info("Nightly mapping: %s", report)
+        mapping = map_products(conn, source, now=now, clock=_utcnow, limit=map_limit)
+        if mapping.mapped_exact or mapping.mapped_search or mapping.unmatched:
+            log.info("Nightly mapping: %s", mapping)
     if not _blocked(conn, source, now):
         try:
             filled = backfill_product_info(conn, source)
@@ -87,8 +91,6 @@ def nightly_job(conn: sqlite3.Connection, source, *, place_id: int, now: datetim
                 log.info("Filled product info for %d products", filled)
         except SourceBlocked as exc:
             record_block(conn, source.name, exc.status, exc.retry_after, _utcnow())
-    report = run_crawl(conn, source, place_id=place_id, now=now, trigger=trigger,
-                       snapshot_days=snapshot_days, tz=tz)
     try:
         backup_db(conn, backup_dir, today=now.astimezone(ZoneInfo(tz)).date().isoformat())
     except Exception:

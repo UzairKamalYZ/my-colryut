@@ -168,9 +168,8 @@ def test_crawl_once_runs_a_crawl(run, folder, monkeypatch, tmp_path):
     assert "status: ok" in out
     assert stub.closed
     assert conn.execute("select trigger from crawl_runs").fetchone()[0] == "once"
-    # the nightly job maps pending products first, then snapshots every mapped one
-    mapped = conn.execute("select count(*) from products where technical_article_no is not null").fetchone()[0]
-    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == mapped >= 1
+    # prices first for what was already mapped (one product); pending ones are mapped afterwards
+    assert conn.execute("select count(*) from price_snapshots").fetchone()[0] == 1
     conn.close()
 
 
