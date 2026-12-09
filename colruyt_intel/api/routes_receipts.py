@@ -54,8 +54,9 @@ def receipt_detail(receipt_id: int, conn: sqlite3.Connection = Depends(get_conn)
 
 
 @router.post("")
-async def upload_receipts(request: Request, files: list[UploadFile],
-                          conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+def upload_receipts(request: Request, files: list[UploadFile],
+                    conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+    """Plain def: PDF parsing and relearning are blocking work, so FastAPI runs this in a worker thread."""
     settings = request.app.state.settings
     extractor = request.app.state.extractor
     results: list[dict] = []
@@ -63,7 +64,7 @@ async def upload_receipts(request: Request, files: list[UploadFile],
     with tempfile.TemporaryDirectory() as tmp:
         for upload in files:
             name = Path(upload.filename or "upload.pdf").name
-            data = await upload.read(MAX_UPLOAD_BYTES + 1)
+            data = upload.file.read(MAX_UPLOAD_BYTES + 1)
             if len(data) > MAX_UPLOAD_BYTES:
                 results.append({"filename": name, "status": "failed", "reason": "file larger than 10 MB",
                                 "receipt_id": None})

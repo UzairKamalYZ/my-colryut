@@ -174,3 +174,13 @@ def test_custom_job_runs_instead_of_plain_crawl(settings, db):
     report = svc.run_once("request")
     assert calls == [(474, "request", 21, "Europe/Brussels")]
     assert report.status == "ok"
+
+
+def test_a_run_interrupted_by_a_restart_is_closed_and_caught_up(settings, db):
+    with db:
+        db.execute("insert into crawl_runs (started_at, status) values ('2026-12-09T02:00:05+00:00', 'running')")
+    svc, clock = _service(settings, datetime(2026, 12, 9, 2, 10, tzinfo=UTC))   # 03:10 Brussels, after the slot
+    svc.close_interrupted_runs()
+    row = db.execute("select status, error, finished_at from crawl_runs order by id limit 1").fetchone()
+    assert row[0] == "failed" and "interrupted" in row[1] and row[2] is not None
+    assert svc.tick() is not None          # the missed night runs again now

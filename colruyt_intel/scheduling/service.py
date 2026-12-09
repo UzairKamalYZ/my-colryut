@@ -25,6 +25,9 @@ REQUEST_COOLDOWN = timedelta(minutes=15)
 REQUEST_FILE = "run-now"
 
 
+INTERRUPTED = "interrupted (app restarted during the run)"
+
+
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -55,6 +58,7 @@ class CrawlerService:
     def start(self) -> None:
         if self.is_alive():
             return
+        self.close_interrupted_runs()
         self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name="crawler", daemon=True)
         self._thread.start()
@@ -140,13 +144,30 @@ class CrawlerService:
             "last_started_at": last.isoformat(timespec="seconds") if last else None,
         }
 
+    def close_interrupted_runs(self) -> int:
+        """Runs still 'running' at start-up were cut off by a restart: close them so my-stats doesn't show them
+        as running forever, and don't count them as started so the missed night is caught up."""
+        conn = connect(self.settings.db_file)
+        try:
+            init_db(conn)
+            with conn:
+                n = conn.execute(
+                    "update crawl_runs set status = 'failed', error = ?, finished_at = ? where status = 'running'",
+                    (INTERRUPTED, self._clock().isoformat(timespec="seconds"))).rowcount
+        finally:
+            conn.close()
+        if n:
+            log.warning("Closed %d crawl run(s) interrupted by a restart", n)
+        return n
+
     def last_started(self) -> datetime | None:
         if not self.settings.db_file.exists():
             return None
         conn = connect(self.settings.db_file)
         try:
             init_db(conn)
-            row = conn.execute("select max(started_at) from crawl_runs").fetchone()
+            row = conn.execute("select max(started_at) from crawl_runs where coalesce(error, '') != ?",
+                               (INTERRUPTED,)).fetchone()
         finally:
             conn.close()
         return datetime.fromisoformat(row[0]) if row and row[0] else None

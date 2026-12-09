@@ -239,3 +239,10 @@ def test_review_shows_the_suggested_catalog_name(client, settings):
     conn.close()
     item = next(i for i in client.get("/api/mappings/review").json() if i["article_no"] == 17691)
     assert (item["status"], item["catalog_name"]) == ("review", "EVERYDAY Lait demi-écrémé 1L")
+
+
+def test_upload_handler_is_not_async():
+    # parsing PDFs and relearning are blocking work; an async handler would freeze the event loop
+    import inspect
+    from colruyt_intel.api import routes_receipts
+    assert not inspect.iscoroutinefunction(routes_receipts.upload_receipts)
