@@ -71,6 +71,8 @@ function Tile({ title, value, children }: { title: string; value: string; childr
 
 function Comparisons({ s }: { s: Summary }) {
   const next = s.next_trip.total_cents;
+  const vsThis = next - s.this_week_cents;
+  const thisPts = s.this_week_cents ? Math.round((vsThis / s.this_week_cents) * 1000) / 10 : null;
   const vsLast = next - s.last_week_cents;
   const lastPts = s.last_week_cents ? Math.round((vsLast / s.last_week_cents) * 1000) / 10 : null;
   const effect = s.price_effect_cents;
@@ -80,10 +82,10 @@ function Comparisons({ s }: { s: Summary }) {
         Comparisons
       </h2>
       <Tile title="This week so far" value={eur(s.this_week_cents)}>
-        <Delta cents={s.diff_cents} points={s.diff_pct} label="next trip vs last" />
+        <Delta cents={vsThis} points={thisPts} label="next trip vs this week" />
       </Tile>
       <Tile title="Last week" value={eur(s.last_week_cents)}>
-        <Delta cents={vsLast} points={lastPts} label="next trip vs last" />
+        <Delta cents={vsLast} points={lastPts} label="next trip vs last week" />
       </Tile>
       <Tile title="Price effect" value={eurDelta(effect)}>
         <p className="mt-1 text-sm text-muted-foreground">
