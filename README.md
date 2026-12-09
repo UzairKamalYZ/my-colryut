@@ -35,6 +35,32 @@ How the numbers are made is deliberately simple statistics, so every number can 
 - **Next trip** = your usual weekday after the last trip (Friday for this household).
 - **Basket** = weekly/biweekly/monthly products that are due or run out before the trip; stopped products (not bought for 2.5× their usual gap) are left out.
 - **Prices** = latest nightly price (≤ 3 days old), else the last price on a receipt (the list price before Colruyt's bulk discount).
+- Only products seen on **4 or more trips** are predicted, in whole pieces (or kg for weighed products).
+
+### How accurate is it?
+
+Backtest on the real receipts (Dec 2026): for each of the last 6 Friday shops, the model learned only from
+the receipts before it and predicted that trip.
+
+| | Result |
+|---|---|
+| Next-trip day | right 6 out of 6 |
+| Basket cost | mean absolute error ≈ €15 on baskets of €81–135 |
+| Biggest miss | −€43 on 13/11 (a one-off €38 non-food stock-up) |
+
+Expect the estimate to be within about €10–15 on a normal week; one-off stock-ups are not predictable.
+
+## The nightly job
+
+At `COLRUYT_RUN_AT` (03:00) the app, in this order:
+
+1. **Crawls prices** for every mapped product and known pack-size variant (batches of 25 — Colruyt returns at most 25 per call), stores one snapshot per product per day and records price/promo changes.
+2. **Maps up to 20 pending products** to the catalog (new ones get their first price the next night) and fills missing product info (frozen flag, image, category).
+3. Discovers a few bigger/smaller pack sizes for bulk advice, applies retention, and writes a **DB backup** (`backups/colruyt-YYYY-MM-DD.db`, 14 kept).
+
+Prices go first because Colruyt blocks after roughly **50 calls an hour** (HTTP 456). A normal night needs about
+10–35 calls. After a restart a missed night is caught up at once; "Run now" in the UI (15-minute cooldown) or
+`make crawl` runs the same job.
 
 ## Setup (development)
 
@@ -55,7 +81,7 @@ make test
 | `make map` | Match receipt article numbers to Colruyt's catalog (calls colruyt.be, 5–8 s apart) |
 | `make patterns` | Print the cadence table (`uv run python -m colruyt_intel.cli patterns --all` for every product) |
 | `make recompute` | Recompute trip types and all patterns |
-| `make crawl` | One price crawl now (`crawl --once`) |
+| `make crawl` | Run the nightly job now (`crawl --once`): prices, then pending mappings, backup |
 | `make purge` | Apply retention (old snapshots and crawl runs) |
 | `make test` | Python tests (`cd web && bun run test` for the UI) |
 | `uv run python -m colruyt_intel.main` | Run the app (API + UI + nightly scheduler) on `127.0.0.1:8097` |
