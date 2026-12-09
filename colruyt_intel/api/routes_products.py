@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from colruyt_intel.api.deps import get_conn
+from colruyt_intel.pricing.prices import current_prices
 
 router = APIRouter(prefix="/api/products")
 
@@ -20,8 +21,9 @@ def _mapping_label(row: sqlite3.Row, threshold: float = 0.8) -> str:
 
 
 @router.get("")
-def list_products(q: str | None = None, cadence: str | None = None,
+def list_products(request: Request, q: str | None = None, cadence: str | None = None,
                   conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+    prices = current_prices(conn, today=request.app.state.today())
     sql = """select p.*, pp.cadence, pp.trips, pp.last_bought, pp.runs_out_on,
                     exists(select 1 from receipt_lines l where l.article_no = p.article_no and l.is_weighed) as weighed
              from products p left join product_patterns pp on pp.product_id = p.id where 1 = 1"""
@@ -33,16 +35,21 @@ def list_products(q: str | None = None, cadence: str | None = None,
         sql += " and pp.cadence = ?"
         args.append(cadence)
     sql += " order by coalesce(pp.trips, 0) desc, p.name"
-    return [{
-        "id": r["id"], "article_no": r["article_no"], "name": r["name"], "cadence": r["cadence"],
-        "trips": r["trips"], "last_bought": r["last_bought"], "runs_out_on": r["runs_out_on"],
-        "price_cents": None, "unit": "kg" if r["weighed"] else "pc", "promo_active": False,
-        "mapping": _mapping_label(r),
-    } for r in conn.execute(sql, args).fetchall()]
+    out = []
+    for r in conn.execute(sql, args).fetchall():
+        cp = prices.get(r["id"])
+        out.append({
+            "id": r["id"], "article_no": r["article_no"], "name": r["name"], "cadence": r["cadence"],
+            "trips": r["trips"], "last_bought": r["last_bought"], "runs_out_on": r["runs_out_on"],
+            "price_cents": cp.price_cents if cp else None, "unit": "kg" if r["weighed"] else "pc",
+            "promo_active": bool(cp and cp.promo_active), "image_url": r["image_url"],
+            "mapping": _mapping_label(r),
+        })
+    return out
 
 
 @router.get("/{product_id}")
-def product_detail(product_id: int, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def product_detail(product_id: int, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
     p = conn.execute("select * from products where id = ?", (product_id,)).fetchone()
     if p is None:
         raise HTTPException(404, "product not found")
@@ -51,12 +58,14 @@ def product_detail(product_id: int, conn: sqlite3.Connection = Depends(get_conn)
         """select substr(r.purchased_at, 1, 10) as date, l.list_unit_price_milli, l.qty
            from receipt_lines l join receipts r on r.id = l.receipt_id
            where l.article_no = ? order by r.purchased_at""", (p["article_no"],)).fetchall()
+    tech = p["technical_article_no"] or ""
     snapshots = conn.execute(
         """select crawl_day as date, price_cents, unit_price_cents, promo_active, promo_text
-           from price_snapshots where product_id = ? order by crawl_day""", (product_id,)).fetchall()
+           from price_snapshots where technical_article_no = ? order by crawl_day""", (tech,)).fetchall()
     changes = conn.execute(
         """select substr(changed_at, 1, 10) as date, field, old_value, new_value, delta_cents, delta_pct
-           from price_changes where product_id = ? order by changed_at""", (product_id,)).fetchall()
+           from price_changes where technical_article_no = ? order by changed_at""", (tech,)).fetchall()
+    cp = current_prices(conn, today=request.app.state.today()).get(product_id)
     product = {k: p[k] for k in ("id", "article_no", "name", "technical_article_no", "content", "measurement_unit",
                                  "category", "is_perishable", "image_url", "mapping_status", "mapping_confidence")}
     product["mapping"] = _mapping_label(p)
@@ -71,4 +80,9 @@ def product_detail(product_id: int, conn: sqlite3.Connection = Depends(get_conn)
                             "qty": r["qty"]} for r in receipt_prices],
         "snapshots": [{**dict(s), "promo_active": bool(s["promo_active"])} for s in snapshots],
         "changes": [dict(c) for c in changes],
+        "current_price": None if cp is None else {
+            "price_cents": cp.price_cents, "unit_price_cents": cp.unit_price_cents, "unit": cp.unit,
+            "promo_active": cp.promo_active, "promo_text": cp.promo_text,
+            "promo_end": cp.promo_end.isoformat() if cp.promo_end else None,
+            "source": cp.source, "as_of": cp.as_of.isoformat()},
     }

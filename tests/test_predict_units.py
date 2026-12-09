@@ -28,3 +28,10 @@ def test_parse_content_normalises_to_kg_l_or_pc(content, expected):
 @pytest.mark.parametrize("content", [None, "", "  ", "a bag", "1 pack", "x100ml", "0g"])
 def test_parse_content_returns_none_when_unparseable(content):
     assert parse_content(content) is None
+
+
+def test_crawler_variant_unit_labels_are_understood():
+    # pricing/variants.py stores sizes as KG / L / ST; bulk advice falls back to them
+    assert parse_content("0.5KG") == (0.5, "kg")
+    assert parse_content("6L") == (6.0, "L")
+    assert parse_content("12ST") == (12.0, "pc")

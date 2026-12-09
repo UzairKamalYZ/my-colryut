@@ -1,4 +1,4 @@
-from dataclasses import replace
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +11,7 @@ from colruyt_intel.settings import Settings
 from tests.conftest import fixture_pages
 
 H = {"X-Requested-With": "colruyt-intel"}
+TODAY = date(2026, 6, 16)  # Tuesday after the Friday 12/06 receipt
 BY_CONTENT = {b"%PDF-big": "receipt_big_2pages.txt", b"%PDF-topup": "receipt_topup_vouchers.txt"}
 
 
@@ -46,7 +47,7 @@ def client(settings, tmp_path):
     learn(conn, None)
     conn.close()
     app = create_app(settings, source_factory=lambda s: StubCatalog(), extractor=extractor,
-                     web_dist=tmp_path / "dist")
+                     web_dist=tmp_path / "dist", today=lambda: TODAY)
     return TestClient(app)
 
 
@@ -125,3 +126,76 @@ def test_spa_fallback_serves_index(settings, tmp_path):
     assert r.headers["cache-control"] == "no-cache"
     assert c.get("/assets/app.js").text == "console.log(1)"
     assert c.get("/api/nope").status_code == 404
+
+
+def _make_milk_weekly(settings):
+    conn = connect(settings.db_file)
+    with conn:
+        conn.execute(
+            """update product_patterns set cadence = 'weekly', median_interval_days = 7, iqr_days = 0,
+               typical_qty = 12, units_per_day = 1.7, last_bought = '2026-06-12', runs_out_on = '2026-06-19', trips = 4
+               where product_id = (select id from products where article_no = 17691)""")
+    conn.close()
+
+
+def test_basket_uses_receipt_prices_when_no_crawl(client, settings):
+    _make_milk_weekly(settings)
+    b = client.get("/api/basket").json()
+    assert b["next_trip"]["date"] == "2026-06-19"
+    milk = next(i for i in b["items"] if i["name"] == "EVERYDAY Lait entier brique 1L")
+    assert (milk["qty"], milk["unit_price_cents"], milk["cost_cents"], milk["price_source"]) == (12, 89, 1068, "receipt")
+    assert b["total_cents"] == sum(i["cost_cents"] or 0 for i in b["items"])
+
+
+def test_summary_shape(client, settings):
+    _make_milk_weekly(settings)
+    s = client.get("/api/summary").json()
+    assert s["next_trip"]["date"] == "2026-06-19"
+    assert s["next_trip"]["item_count"] >= 1 and s["next_trip"]["total_cents"] >= 1068
+    assert (s["this_week_cents"], s["last_week_cents"]) == (0, 5389)
+    assert s["diff_cents"] == s["next_trip"]["total_cents"] - 5389
+    assert set(s["advice_counts"]) == {"buy_now", "delay", "bulk"}
+    assert s["last_crawl"] is None and s["prices_from"] == "receipt"
+
+
+def test_advice_is_a_list(client):
+    assert client.get("/api/advice").json() == []
+
+
+def test_products_list_has_receipt_prices(client):
+    milk = next(p for p in client.get("/api/products").json() if p["article_no"] == 17691)
+    assert (milk["price_cents"], milk["unit"]) == (89, "pc")
+
+
+class StubCrawler:
+    def __init__(self, ok=True):
+        self.ok = ok
+
+    def request_run_now(self):
+        return self.ok
+
+    def status(self):
+        return {"running": False, "next_run_at": "2026-06-17T02:00:00+00:00", "run_now_pending": False,
+                "last_started_at": None}
+
+
+def _client_with(settings, tmp_path, crawler):
+    return TestClient(create_app(settings, crawler=crawler, web_dist=tmp_path / "dist", today=lambda: TODAY))
+
+
+def test_crawler_status(settings, tmp_path):
+    c = _client_with(settings, tmp_path, StubCrawler())
+    body = c.get("/api/crawler").json()
+    assert body["runs"] == [] and body["backoff"] is None
+    assert body["next_run_at"] == "2026-06-17T02:00:00+00:00" and body["run_now_pending"] is False
+
+
+def test_crawler_run_now_and_cooldown(settings, tmp_path):
+    assert _client_with(settings, tmp_path, StubCrawler(True)).post("/api/crawler/run", headers=H).json() == {"ok": True}
+    r = _client_with(settings, tmp_path, StubCrawler(False)).post("/api/crawler/run", headers=H)
+    assert r.status_code == 429
+
+
+def test_crawler_run_without_service(settings, tmp_path):
+    r = _client_with(settings, tmp_path, None).post("/api/crawler/run", headers=H)
+    assert r.status_code == 503

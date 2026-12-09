@@ -21,8 +21,8 @@ from colruyt_intel.db.schema import connect, init_db
 from colruyt_intel.ingest.importer import ImportResult, import_file
 from colruyt_intel.ingest.pdf_text import NoTextLayer, extract_pages  # noqa: F401  (NoTextLayer re-exported)
 from colruyt_intel.ingest.summary import eur, format_summary  # noqa: F401  (eur re-exported)
+from colruyt_intel.learning import articles_of_receipts, learn
 from colruyt_intel.logging_setup import setup_logging
-from colruyt_intel.patterns.recompute import recompute_patterns, recompute_trips
 from colruyt_intel.pricing.backoff import blocked_until
 from colruyt_intel.pricing.colruyt_api import ColruytApiError, ColruytApiSource
 from colruyt_intel.pricing.crawler import run_crawl
@@ -40,13 +40,6 @@ def make_source(settings: Settings) -> ColruytApiSource:
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
-
-
-def learn(conn, article_nos: set[int] | None) -> int:
-    """Refresh the product master, trip types and the patterns of the given articles (None = all)."""
-    sync_products_from_receipts(conn)
-    recompute_trips(conn)
-    return recompute_patterns(conn, article_nos, now=_now())
 
 
 def _cmd_import(args: argparse.Namespace, settings: Settings) -> int:
@@ -68,10 +61,7 @@ def _cmd_import(args: argparse.Namespace, settings: Settings) -> int:
             results.append(result)
         new_ids = [r.receipt_id for r in results if r.status in ("imported", "mismatch") and r.receipt_id]
         if new_ids:
-            marks = ",".join("?" * len(new_ids))
-            affected = {row[0] for row in conn.execute(
-                f"select distinct article_no from receipt_lines where receipt_id in ({marks})", new_ids)}
-            n = learn(conn, affected)
+            n = learn(conn, articles_of_receipts(conn, new_ids))
             log.info("Recomputed %d product patterns after import", n)
         print(format_summary(conn, results))
     finally:

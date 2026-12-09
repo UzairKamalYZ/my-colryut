@@ -1,14 +1,16 @@
 """FastAPI application: JSON API under /api, health check, and the built React app."""
 from __future__ import annotations
 
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from typing import Any, Callable
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from colruyt_intel.api import routes_mappings, routes_products, routes_receipts
+from colruyt_intel.api import routes_crawler, routes_insights, routes_mappings, routes_products, routes_receipts
 from colruyt_intel.db.schema import connect, init_db
 from colruyt_intel.ingest.pdf_text import extract_pages
 from colruyt_intel.settings import ROOT, Settings
@@ -30,6 +32,7 @@ def create_app(
     source_factory: Callable[[Settings], Any] | None = None,
     extractor: Callable[[Path], list[str]] = extract_pages,
     web_dist: Path | None = None,
+    today: Callable[[], date] | None = None,
 ) -> FastAPI:
     conn = connect(settings.db_file)
     try:
@@ -42,6 +45,7 @@ def create_app(
     app.state.crawler = crawler
     app.state.source_factory = source_factory or _default_source_factory
     app.state.extractor = extractor
+    app.state.today = today or (lambda: datetime.now(ZoneInfo(settings.timezone)).date())
 
     @app.middleware("http")
     async def csrf(request: Request, call_next):
@@ -56,8 +60,8 @@ def create_app(
     app.include_router(routes_receipts.router)
     app.include_router(routes_mappings.router)
     app.include_router(routes_products.router)
-    for extra in getattr(app.state, "extra_routers", []):
-        app.include_router(extra)
+    app.include_router(routes_insights.router)
+    app.include_router(routes_crawler.router)
 
     _mount_web(app, web_dist or ROOT / "web" / "dist")
     return app

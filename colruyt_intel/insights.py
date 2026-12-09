@@ -61,3 +61,46 @@ def last_week_lines(conn: sqlite3.Connection, *, today: date) -> list[tuple[int,
            where substr(r.purchased_at, 1, 10) >= ? and substr(r.purchased_at, 1, 10) < ?""",
         (start.isoformat(), end.isoformat())).fetchall()
     return [(r[0], r[1], round(r[2] / 10)) for r in rows]
+
+
+# -- dashboard ---------------------------------------------------------------------------------
+
+from dataclasses import dataclass  # noqa: E402
+
+from colruyt_intel.predict.advice import advise  # noqa: E402
+from colruyt_intel.predict.basket import predict_basket  # noqa: E402
+from colruyt_intel.predict.totals import price_effect, week_totals  # noqa: E402
+from colruyt_intel.predict.trip import next_trip  # noqa: E402
+from colruyt_intel.predict.types import Advice, Basket, NextTrip, WeekTotals  # noqa: E402
+from colruyt_intel.pricing.prices import CurrentPrice, current_prices, variant_prices  # noqa: E402
+
+
+@dataclass(frozen=True)
+class Insights:
+    next_trip: NextTrip
+    basket: Basket
+    advice: list[Advice]
+    totals: WeekTotals
+    price_effect_cents: int
+    prices: dict[int, CurrentPrice]
+
+    @property
+    def prices_from(self) -> str:
+        sources = {p.source for p in self.prices.values()}
+        if sources == {"crawl"}:
+            return "crawl"
+        return "mixed" if "crawl" in sources else "receipt"
+
+
+def compute_insights(conn: sqlite3.Connection, today: date) -> Insights:
+    states = load_states(conn)
+    prices = current_prices(conn, today=today)
+    nxt = next_trip(load_trips(conn), today)
+    return Insights(
+        next_trip=nxt,
+        basket=predict_basket(states, prices, nxt, today),
+        advice=advise(states, prices, variant_prices(conn), nxt, today),
+        totals=week_totals(receipt_totals(conn), today),
+        price_effect_cents=price_effect(last_week_lines(conn, today=today), prices),
+        prices=prices,
+    )
