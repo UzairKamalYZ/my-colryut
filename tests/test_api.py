@@ -19,6 +19,12 @@ def extractor(path):
     return fixture_pages(BY_CONTENT[path.read_bytes()])
 
 
+def ocr_reader(path, ctx):
+    """Photos in these tests 'contain' the top-up receipt."""
+    from colruyt_intel.ingest.receipt_parser import parse_receipt
+    return parse_receipt(fixture_pages("receipt_topup_vouchers.txt"))
+
+
 class StubCatalog:
     name = "colruyt-api"
 
@@ -47,7 +53,7 @@ def client(settings, tmp_path):
     learn(conn, None)
     conn.close()
     app = create_app(settings, source_factory=lambda s: StubCatalog(), extractor=extractor,
-                     web_dist=tmp_path / "dist", today=lambda: TODAY)
+                     ocr_reader=ocr_reader, web_dist=tmp_path / "dist", today=lambda: TODAY)
     return TestClient(app)
 
 
@@ -87,6 +93,16 @@ def test_upload_reports_each_file_and_imports_the_good_ones(client):
     assert len(client.get("/api/receipts").json()) == 2
     # learning ran for the new receipt: its articles now have products and patterns
     assert any(p["article_no"] == 13028 for p in client.get("/api/products").json())
+
+
+def test_upload_accepts_photos_of_paper_receipts(client):
+    files = [("files", ("IMG_1234.jpg", b"\xff\xd8\xff\xe0 photo", "image/jpeg")),
+             ("files", ("scan.gif", b"GIF89a", "image/gif"))]
+    r = client.post("/api/receipts", files=files, headers=H)
+    by_name = {x["filename"]: x for x in r.json()}
+    assert by_name["IMG_1234.jpg"]["status"] == "imported"
+    assert by_name["scan.gif"]["status"] == "failed"
+    assert "photo" in by_name["scan.gif"]["reason"]
 
 
 def test_mapping_review_lists_unmatched(client, settings):

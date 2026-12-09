@@ -42,6 +42,15 @@ and the built UI (`web/dist`) on that port.
    command -v bun || curl -fsSL https://bun.sh/install | bash
    ```
 
+   Install Tesseract with French and Dutch, for photos of paper receipts (OCR):
+
+   ```bash
+   sudo apt install -y tesseract-ocr tesseract-ocr-fra tesseract-ocr-nld
+   tesseract --list-langs   # must list fra and nld
+   ```
+
+   Without it the app still runs; only photo uploads fail, with "tesseract is not installed".
+
 2. Clone the repository and leave it on `main`:
 
    ```bash

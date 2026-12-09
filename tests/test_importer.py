@@ -1,5 +1,6 @@
 from colruyt_intel.ingest.importer import import_file
 from colruyt_intel.ingest.pdf_text import NoTextLayer
+from colruyt_intel.ingest.receipt_parser import NotAReceipt
 from tests.conftest import fixture_pages
 
 
@@ -52,9 +53,12 @@ def test_mismatch_is_stored_with_status(conn, fake_pdf, tmp_path):
 def test_unreadable_pdf_fails_without_writing(conn, fake_pdf, tmp_path):
     def no_text(path):
         raise NoTextLayer("scan.pdf: no text layer")
-    result = import_file(conn, fake_pdf("scan.pdf"), tmp_path / "r", extractor=no_text)
+
+    def ocr_finds_nothing(path, ctx):
+        raise NotAReceipt("no article lines found on the photo")
+    result = import_file(conn, fake_pdf("scan.pdf"), tmp_path / "r", extractor=no_text, ocr_reader=ocr_finds_nothing)
     assert result.status == "failed"
-    assert "no text layer" in result.reason
+    assert "no article lines found on the photo" in result.reason
     assert _count(conn, "receipts") == 0
     assert not (tmp_path / "r").exists() or not any((tmp_path / "r").iterdir())
 
@@ -68,3 +72,48 @@ def test_pdf_path_is_stored_relative_to_receipts_dir(conn, fake_pdf, tmp_path):
     import_file(conn, fake_pdf("a.pdf"), tmp_path / "r", extractor=extractor_for("receipt_big_2pages.txt"))
     row = conn.execute("select file_sha256, pdf_path from receipts").fetchone()
     assert row["pdf_path"] == f"{row['file_sha256']}.pdf"
+
+
+def _ocr_reader_for(name, calls):
+    """An OCR reader stub: parses a text fixture, records that OCR was used and what it knew."""
+    from colruyt_intel.ingest.receipt_parser import parse_receipt
+
+    def read(path, ctx):
+        calls.append((path.suffix, ctx))
+        return parse_receipt(fixture_pages(name))
+    return read
+
+
+def test_pdf_without_text_layer_is_read_with_ocr(conn, fake_pdf, tmp_path):
+    calls = []
+
+    def no_text(path):
+        raise NoTextLayer("scan.pdf: no text layer")
+    result = import_file(conn, fake_pdf("scan.pdf"), tmp_path / "r", extractor=no_text,
+                         ocr_reader=_ocr_reader_for("receipt_topup_vouchers.txt", calls))
+    assert result.status == "imported" and len(calls) == 1
+    row = conn.execute("select parser_version, pdf_path from receipts").fetchone()
+    assert row["parser_version"] == "ocr-1" and row["pdf_path"].endswith(".pdf")
+
+
+def test_photo_goes_straight_to_ocr_and_keeps_its_suffix(conn, fake_pdf, tmp_path):
+    calls = []
+
+    def never(path):
+        raise AssertionError("a photo must not go through the PDF text extractor")
+    store = tmp_path / "r"
+    result = import_file(conn, fake_pdf("IMG_0042.JPG", b"\xff\xd8\xff fake"), store, extractor=never,
+                         ocr_reader=_ocr_reader_for("receipt_topup_vouchers.txt", calls))
+    assert result.status == "imported"
+    row = conn.execute("select parser_version, pdf_path from receipts").fetchone()
+    assert row["parser_version"] == "ocr-1" and row["pdf_path"].endswith(".jpg")
+    assert (store / row["pdf_path"]).exists()
+
+
+def test_ocr_gets_known_articles_and_store_codes(conn, fake_pdf, tmp_path):
+    import_file(conn, fake_pdf("a.pdf"), tmp_path / "r", extractor=extractor_for("receipt_big_2pages.txt"))
+    calls = []
+    import_file(conn, fake_pdf("b.jpg", b"\xff\xd8\xff other"), tmp_path / "r",
+                ocr_reader=_ocr_reader_for("receipt_topup_vouchers.txt", calls))
+    (_, ctx), = calls
+    assert 29750 in ctx.known_articles and "3108" in ctx.known_store_codes

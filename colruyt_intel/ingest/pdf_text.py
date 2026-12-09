@@ -10,7 +10,7 @@ _SPACES = re.compile(r" {2,}")
 
 
 class NoTextLayer(Exception):
-    """The PDF has no extractable text (scanned image). OCR is not supported yet."""
+    """The PDF has no extractable text (a scanned image): the importer then reads it with OCR."""
 
 
 def normalise(text: str) -> str:

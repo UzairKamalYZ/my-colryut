@@ -132,6 +132,8 @@ preflight() {
     command -v uv >/dev/null || die "uv is not installed (https://docs.astral.sh/uv/)"
     command -v curl >/dev/null || die "curl is not installed"
     has_web && { command -v bun >/dev/null || die "bun is not installed (https://bun.sh)"; }
+    command -v tesseract >/dev/null ||
+        log "WARNING: tesseract is not installed — photo receipts can't be read (sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-nld)"
     return 0
 }
 
